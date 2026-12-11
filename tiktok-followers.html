@@ -29,15 +29,21 @@ img{max-width:100%}
 /* sticky header */
 .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);transition:box-shadow .25s}
 .topbar.sc{box-shadow:0 8px 24px rgba(26,26,46,.12)}
-.tb-in{display:flex;align-items:center;gap:14px;max-width:1080px;margin:0 auto;padding:10px 16px}
+.tb-in{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;max-width:1080px;margin:0 auto;padding:10px 16px}
 .br{display:flex;align-items:center;gap:9px;font-family:Merriweather,serif;font-weight:900;font-size:19px;color:var(--t);white-space:nowrap}
 .br img{width:30px;height:30px}
-.nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
-.nav::-webkit-scrollbar{display:none}
+.nav{display:flex;align-items:center;gap:4px;margin-left:auto;min-width:0}
 .nav a{color:var(--t);font-weight:600;font-size:13.5px;padding:8px 11px;border-radius:999px;white-space:nowrap;transition:background .2s,color .2s}
 .nav a:hover{background:#f3edff;color:var(--pu)}
 .nav a.cta{background:var(--g);color:#fff;box-shadow:0 4px 12px rgba(124,58,237,.35)}
 .nav a.cta:hover{filter:brightness(1.08);color:#fff}
+.drop{position:relative}
+.dropbtn{font:inherit;font-weight:600;font-size:13.5px;color:var(--t);background:none;border:0;cursor:pointer;padding:8px 11px;border-radius:999px;white-space:nowrap;transition:background .2s,color .2s}
+.dropbtn:hover,.drop:hover .dropbtn,.drop:focus-within .dropbtn{background:#f3edff;color:var(--pu)}
+.drop-menu{position:absolute;top:calc(100% + 8px);left:0;min-width:220px;background:#fff;border:1px solid var(--bd);border-radius:14px;box-shadow:var(--sh2);padding:6px;display:none;z-index:60}
+.drop:hover .drop-menu,.drop:focus-within .drop-menu{display:block}
+.drop-menu a{display:block;padding:9px 12px;border-radius:9px;color:var(--t);font-weight:600;font-size:13.5px;white-space:nowrap}
+.drop-menu a:hover{background:#f3edff;color:var(--pu)}
 /* hero */
 .hero{position:relative;overflow:hidden;padding:64px 0 56px;background:radial-gradient(900px 480px at 85% -10%,#f9731622,transparent 60%),radial-gradient(800px 460px at 5% 0%,#7c3aed1f,transparent 60%),linear-gradient(180deg,#fff,#f6f7ff)}
 .hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#7c3aed10 1px,transparent 1px),linear-gradient(90deg,#7c3aed10 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(700px 420px at 50% 0%,#000 30%,transparent 75%)}
@@ -168,8 +174,10 @@ footer a:hover{color:#f9a8d4}
  .steps:before{display:none}
  .rel{grid-template-columns:repeat(2,1fr)}
  .hero{padding:44px 0 40px}
- .tb-in{padding:8px 12px}
+ .tb-in{padding:8px 12px;gap:8px 12px}
  .br{font-size:17px}
+ .nav{order:3;flex:1 1 100%;margin-left:0}
+ .drop-menu{left:0;right:auto}
 }
 </style>
 </head>
@@ -177,7 +185,7 @@ footer a:hover{color:#f9a8d4}
 <header class="topbar">
 <div class="tb-in">
 <a class="br" href="getfollowers.html"><img src="boostpanel-logo.png" alt="BoostPanel logo">BoostPanel</a>
-<nav class="nav"><a href="getfollowers.html">Home</a><a href="instagram-followers.html">IG Followers</a><a href="instagram-likes.html">IG Likes</a><a href="instagram-views.html">IG Views</a><a href="youtube-views.html">YT Views</a><a href="youtube-subscribers.html">YT Subs</a><a href="youtube-likes.html">YT Likes</a><a href="tiktok-followers.html">TikTok</a><a href="telegram-members.html">Telegram</a><a href="facebook-followers.html">Facebook</a><a class="cta" href="getfollowers.html#services">Order Now</a></nav>
+<nav class="nav"><a href="getfollowers.html">Home</a><div class="drop"><button class="dropbtn" type="button" aria-haspopup="true">Services &#9662;</button><div class="drop-menu"><a href="instagram-followers.html">Instagram Followers</a><a href="instagram-likes.html">Instagram Likes</a><a href="instagram-views.html">Instagram Views</a><a href="youtube-views.html">YouTube Views</a><a href="youtube-subscribers.html">YouTube Subscribers</a><a href="youtube-likes.html">YouTube Likes</a><a href="tiktok-followers.html">TikTok Followers</a><a href="telegram-members.html">Telegram Members</a><a href="facebook-followers.html">Facebook Followers</a></div></div><a class="cta" href="getfollowers.html#services">Order Now</a></nav>
 </div>
 </header>
 <section class="hero">
@@ -187,13 +195,13 @@ footer a:hover{color:#f9a8d4}
 <div class="w hero-in">
 <span class="kick rv">BoostPanel &middot; TikTok</span>
 <h1 class="rv">Buy <span class="grad">TikTok Followers</span></h1>
-<p class="sub rv">Buy TikTok followers on BoostPanel — real services, transparent per-1000 pricing, live order tracking and secure Razorpay payment. Prices start at ₹8 per 1000, with refill options on selected services.</p>
+<p class="sub rv">Buy TikTok followers on BoostPanel — real services, transparent per-1000 pricing, live order tracking and secure Razorpay payment. Prices start at ₹252 per 1000, with refill options on selected services.</p>
 <div class="cta-row rv">
 <a class="btn" href="getfollowers.html#services">Order now</a>
 <a class="btn o" href="#pricing">View pricing</a>
 </div>
 <div class="chips rv">
-<span class="chip">From <b>₹8 / 1000</b></span>
+<span class="chip">From <b>₹252 / 1000</b></span>
 <span class="chip"><b>Live</b> order tracking</span>
 <span class="chip"><b>Secure</b> Razorpay payment</span>
 </div>
