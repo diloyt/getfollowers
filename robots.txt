@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://getfollowers-sigma.vercel.app/sitemap.xml
