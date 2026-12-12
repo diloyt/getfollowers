@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>BoostPanel Admin — Dashboard</title>
+<meta name="description" content="BoostPanel admin dashboard — manage orders, users, funds, tickets and services.">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f6f7ff;--card:#ffffff;--ink:#1e293b;--mut:#64748b;--line:#e9e6f7;--grad:linear-gradient(90deg,#7c3aed,#ec4899,#f97316);--purple:#7c3aed;--pink:#ec4899;--orange:#f97316;--green:#15803d;--greenbg:#dcfce7;--red:#b91c1c;--redbg:#fee2e2;--amber:#b45309;--amberbg:#fef3c7;--blue:#1d4ed8;--bluebg:#dbeafe;--sh:0 10px 24px rgba(80,60,180,.07);--sh2:0 4px 14px rgba(80,60,180,.08)}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;min-height:100vh}
+h1,h2,h3,.serif{font-family:Merriweather,Georgia,serif}
+a{color:var(--purple);text-decoration:none}
+img{max-width:100%}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* ---------- auth screens ---------- */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px 14px;background:radial-gradient(700px 420px at 85% -10%,#f9731622,transparent 60%),radial-gradient(800px 460px at 5% 0%,#7c3aed1f,transparent 60%),linear-gradient(180deg,#ffffff,#f6f7ff)}
+.auth-card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);max-width:430px;width:100%;padding:34px 28px 28px;text-align:center}
+.auth-card .logo{width:64px;height:64px;margin:0 auto 14px;border-radius:18px;box-shadow:var(--sh2)}
+.auth-card h1{font-size:26px;font-weight:900;margin-bottom:6px}
+.auth-card p{color:var(--mut);font-size:14.5px;margin-bottom:20px}
+.pin-row{display:flex;gap:10px;justify-content:center;margin:6px 0 18px}
+.pin-row input{width:52px;height:60px;text-align:center;font-size:26px;font-weight:800;border:2px solid #e2e8f0;border-radius:14px;outline:none;transition:border-color .15s,box-shadow .15s;background:#fbfbff}
+.pin-row input:focus{border-color:var(--purple);box-shadow:0 0 0 4px #7c3aed22}
+.field{margin-bottom:14px;text-align:left}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:#334155}
+.field input{width:100%;padding:13px 14px;border:2px solid #e2e8f0;border-radius:12px;outline:none;background:#fbfbff;transition:border-color .15s,box-shadow .15s}
+.field input:focus{border-color:var(--purple);box-shadow:0 0 0 4px #7c3aed22}
+.btn{display:inline-block;border:none;border-radius:999px;padding:13px 26px;font-size:15px;font-weight:800;color:#fff;background:var(--grad);box-shadow:0 8px 20px rgba(236,72,153,.35);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(236,72,153,.4)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.btn-ghost{background:#fff;color:var(--ink);border:1.5px solid #e2e8f0;box-shadow:none}
+.btn-ghost:hover{box-shadow:var(--sh2)}
+.btn-danger{background:#fff;color:var(--red);border:1.5px solid #fecaca;box-shadow:none}
+.btn-danger:hover{background:#fef2f2}
+.btn-sm{padding:8px 16px;font-size:13.5px}
+.btn-block{width:100%}
+.err{color:var(--red);background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;margin-bottom:14px;text-align:left}
+.lock-note{color:var(--amber);background:var(--amberbg);border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;margin-bottom:14px}
+.hidden{display:none!important}
+/* ---------- app shell ---------- */
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:252px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px;z-index:50}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 16px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.brand img{width:42px;height:42px;border-radius:12px;flex:none}
+.brand b{font-family:Merriweather,serif;font-size:18px;display:block;line-height:1.2}
+.brand span{font-size:12px;color:var(--mut);font-weight:700;letter-spacing:.4px}
+.nav{display:flex;flex-direction:column;gap:4px;flex:1;overflow-y:auto}
+.nav button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:none;border-radius:12px;padding:11px 12px;font-size:15px;font-weight:700;color:#475569;transition:background .15s,color .15s}
+.nav button:hover{background:#f6f7ff;color:var(--ink)}
+.nav button.on{background:linear-gradient(90deg,#7c3aed14,#ec489914,#f9731614);color:var(--purple)}
+.nav button .ic{width:20px;height:20px;flex:none}
+.nav button .cnt{margin-left:auto;background:#ede9fe;color:var(--purple);font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px}
+.nav button .cnt.red{background:var(--redbg);color:var(--red)}
+.side-foot{border-top:1px solid var(--line);padding-top:12px}
+.admin-who{display:flex;align-items:center;gap:10px;padding:2px 8px 12px}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex:none}
+.admin-who .nm{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.admin-who .em{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.main{margin-left:252px;min-height:100vh}
+.topbar{display:none}
+.content{max-width:1080px;margin:0 auto;padding:26px 22px 60px}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.page-head h2{font-size:clamp(22px,3.4vw,28px);font-weight:900}
+.page-head p{color:var(--mut);font-size:14.5px;margin-top:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:18px}
+.grid-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.stat{display:flex;gap:13px;align-items:center}
+.stat .si{width:48px;height:48px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center}
+.stat .si svg{width:24px;height:24px}
+.si.p{background:#ede9fe}.si.p svg{stroke:var(--purple)}
+.si.k{background:#fce7f3}.si.k svg{stroke:var(--pink)}
+.si.o{background:#ffedd5}.si.o svg{stroke:#ea580c}
+.si.g{background:var(--greenbg)}.si.g svg{stroke:var(--green)}
+.stat .v{font-size:24px;font-weight:800;line-height:1.15}
+.stat .l{font-size:13px;color:var(--mut);font-weight:600}
+.stat .sub{font-size:12px;color:var(--mut)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700;box-shadow:var(--sh2)}
+.chip b{font-size:14px}
+.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.b-pend{background:var(--amberbg);color:var(--amber)}
+.b-proc{background:var(--bluebg);color:var(--blue)}
+.b-comp{background:var(--greenbg);color:var(--green)}
+.b-canc{background:var(--redbg);color:var(--red)}
+.b-open{background:var(--redbg);color:var(--red)}
+.b-appr{background:var(--greenbg);color:var(--green)}
+.b-rej{background:var(--redbg);color:var(--red)}
+.b-block{background:var(--redbg);color:var(--red)}
+.b-admin{background:#ede9fe;color:var(--purple)}
+.b-off{background:#f1f5f9;color:#64748b}
+.b-on{background:var(--greenbg);color:var(--green)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar input[type=search],.toolbar select{padding:11px 13px;border:2px solid #e2e8f0;border-radius:12px;outline:none;background:#fff;min-width:0}
+.toolbar input[type=search]{flex:1;min-width:180px}
+.toolbar input:focus,.toolbar select:focus{border-color:var(--purple);box-shadow:0 0 0 4px #7c3aed22}
+.list{display:flex;flex-direction:column;gap:12px}
+.row-card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh2);padding:15px 16px}
+.row-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.row-top .t{font-weight:800;font-size:15.5px;word-break:break-word}
+.row-top .s{font-size:13px;color:var(--mut);margin-top:2px;word-break:break-word}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 14px;margin-top:11px}
+.kv .k{font-size:11.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.kv .v{font-size:14.5px;font-weight:700;word-break:break-word}
+.link{font-size:13.5px;color:var(--purple);word-break:break-all}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.actions select,.actions input{padding:9px 11px;border:2px solid #e2e8f0;border-radius:10px;outline:none;background:#fff;min-width:0}
+.actions select:focus,.actions input:focus{border-color:var(--purple)}
+.actions input{width:110px}
+.mini{font-size:12.5px;color:var(--mut)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}
+.empty{text-align:center;color:var(--mut);padding:34px 16px;font-size:15px;font-weight:600}
+.loading{text-align:center;color:var(--mut);padding:34px 16px;font-size:15px;font-weight:600}
+.msg{border-radius:12px;padding:12px 15px;font-size:14.5px;font-weight:700;margin-bottom:14px}
+.msg.ok{background:var(--greenbg);color:var(--green);border:1px solid #bbf7d0}
+.msg.bad{background:#fef2f2;color:var(--red);border:1px solid #fecaca}
+.section-title{font-size:17px;font-weight:800;margin:22px 0 10px}
+.thread{display:flex;flex-direction:column;gap:10px}
+.bubble{max-width:92%;border-radius:14px;padding:11px 14px;font-size:14.5px;box-shadow:var(--sh2)}
+.bubble.user{align-self:flex-start;background:#fff;border:1px solid var(--line)}
+.bubble.support{align-self:flex-end;background:linear-gradient(135deg,#7c3aed12,#ec489912);border:1px solid #e9d5ff}
+.bubble .who{font-size:12px;font-weight:800;color:var(--mut);margin-bottom:3px}
+.bubble .when{font-size:11.5px;color:var(--mut);margin-top:5px}
+textarea{width:100%;min-height:90px;padding:12px 13px;border:2px solid #e2e8f0;border-radius:12px;outline:none;resize:vertical;background:#fff}
+textarea:focus{border-color:var(--purple);box-shadow:0 0 0 4px #7c3aed22}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.form-grid .field{margin-bottom:0}
+.note{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:13px 15px;font-size:14px;color:#475569;margin-top:12px}
+.note b{color:var(--ink)}
+.svc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.svc-cat{font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--pink)}
+.icon{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabbar{display:none}
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .sidebar{display:none}
+  .main{margin-left:0}
+  .topbar{display:flex;align-items:center;gap:10px;background:#fff;border-bottom:1px solid var(--line);padding:11px 14px;position:sticky;top:0;z-index:60}
+  .topbar img{width:36px;height:36px;border-radius:10px}
+  .topbar b{font-family:Merriweather,serif;font-size:17px}
+  .topbar .sp{flex:1}
+  .tabbar{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:58px;z-index:55;scrollbar-width:none}
+  .tabbar::-webkit-scrollbar{display:none}
+  .tabbar button{flex:none;border:1.5px solid #e2e8f0;background:#fff;border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:800;color:#475569}
+  .tabbar button.on{background:var(--grad);color:#fff;border-color:transparent}
+  .content{padding:18px 14px 50px}
+  .grid-stats{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:480px){
+  .grid-stats{grid-template-columns:repeat(2,1fr);gap:10px}
+  .stat .v{font-size:20px}
+  .pin-row{gap:7px}
+  .pin-row input{width:44px;height:54px;font-size:22px}
+  .auth-card{padding:28px 18px 22px}
+  .kv{grid-template-columns:repeat(2,1fr)}
+  .content{padding:16px 12px 46px}
+}
+@media (max-width:360px){
+  .pin-row input{width:40px;height:50px;font-size:20px}
+  .grid-stats{grid-template-columns:1fr 1fr;gap:8px}
+  .stat .si{width:40px;height:40px}
+  .btn{padding:12px 20px}
+}
+</style>
+</head>
+<body>
+<!-- ============ PIN SCREEN ============ -->
+<div id="pinScreen" class="auth-wrap">
+  <div class="auth-card">
+    <img class="logo" src="boostpanel-logo.png" alt="BoostPanel">
+    <h1>BoostPanel <span class="grad">Admin</span></h1>
+    <p>Continue karne ke liye 6-digit security PIN daalo.</p>
+    <div id="pinErr" class="err hidden"></div>
+    <div id="pinLock" class="lock-note hidden"></div>
+    <div class="pin-row" id="pinRow">
+      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="PIN digit 1">
+      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="PIN digit 2">
+      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="PIN digit 3">
+      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="PIN digit 4">
+      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="PIN digit 5">
+      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="PIN digit 6">
+    </div>
+    <button class="btn btn-block" id="pinBtn" onclick="unlockPin()">Unlock</button>
+    <p class="mini" style="margin-top:14px">5 galat koshish ke baad 5 minute ka lock lagega.</p>
+  </div>
+</div>
+
+<!-- ============ LOGIN SCREEN ============ -->
+<div id="loginScreen" class="auth-wrap hidden">
+  <div class="auth-card">
+    <img class="logo" src="boostpanel-logo.png" alt="BoostPanel">
+    <h1>Admin <span class="grad">Login</span></h1>
+    <p>Apna admin account se login karo.</p>
+    <div id="loginErr" class="err hidden"></div>
+    <div class="field">
+      <label for="loginEmail">Email</label>
+      <input id="loginEmail" type="email" placeholder="admin@example.com" autocomplete="username">
+    </div>
+    <div class="field">
+      <label for="loginPass">Password</label>
+      <input id="loginPass" type="password" placeholder="Password" autocomplete="current-password">
+    </div>
+    <button class="btn btn-block" id="loginBtn" onclick="doLogin()">Login</button>
+    <p class="mini" style="margin-top:14px">Sirf admin account se login hoga — baaki accounts ko access nahi milega.</p>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div id="app" class="hidden">
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="boostpanel-logo.png" alt="BoostPanel">
+      <div><b>BoostPanel</b><span>ADMIN PANEL</span></div>
+    </div>
+    <nav class="nav" id="sideNav"></nav>
+    <div class="side-foot">
+      <div class="admin-who">
+        <div class="avatar" id="adminAvatar">A</div>
+        <div style="min-width:0"><div class="nm" id="adminName">Admin</div><div class="em" id="adminEmail"></div></div>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-block" onclick="doLogout()">Logout</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <img src="boostpanel-logo.png" alt="BoostPanel">
+      <b>BoostPanel <span class="grad">Admin</span></b>
+      <div class="sp"></div>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">Logout</button>
+    </div>
+    <div class="tabbar" id="tabBar"></div>
+    <div class="content">
+      <div id="msgBox"></div>
+      <div id="view"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= setup (same Supabase project as the main panel) ================= */
+const SUPA_URL='https://bvlxqptenbwbgoplnktu.supabase.co';
+const SUPA_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ2bHhxcHRlbmJ3YmdvcGxua3R1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MTM0NzIsImV4cCI6MjExMjI4OTQ3Mn0.I2lcbR9Io29FjpazliQjMKZEXx0JytgIYjJrwES0YhM';
+const FNURL=SUPA_URL+'/functions/v1';
+const sb=window.supabase.createClient(SUPA_URL,SUPA_ANON);
+/* PIN: only the SHA-256 hash is stored. The plain PIN never appears in this file. */
+const PIN_HASH='062c998fb0fe69c1ed973b95d801867c00e1ea35ec66962da42c9a3a7354c02d';
+const PIN_KEY='bpa_pin',TRIES_KEY='bpa_pin_tries',LOCK_KEY='bpa_lock_until';
+const MAX_TRIES=5,LOCK_MS=5*60*1000;
+
+/* ================= helpers ================= */
+const $=id=>document.getElementById(id);
+const E=s=>String(s==null?'':s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+(+n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const fd=t=>t?new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—';
+const show=(id,on)=>$(id).classList.toggle('hidden',!on);
+function toast(t,ok){const b=$('msgBox');b.innerHTML='<div class="msg '+(ok?'ok':'bad')+'">'+E(t)+'</div>';window.scrollTo({top:0,behavior:'smooth'});clearTimeout(toast._t);toast._t=setTimeout(()=>{b.innerHTML=''},6000)}
+function errBox(id,t){const e=$(id);if(!t){e.classList.add('hidden');e.textContent='';return}e.textContent=t;e.classList.remove('hidden')}
+async function api(n,body){const{data:{session}}=await sb.auth.getSession();const r=await fetch(FNURL+'/'+n,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(session?session.access_token:SUPA_ANON)},body:JSON.stringify(body||{})});return r.json()}
+const stBadge=s=>({'Pending':'b-pend','Processing':'b-proc','Completed':'b-comp','Cancelled':'b-canc','Open':'b-open','Closed':'b-comp','Approved':'b-appr','Rejected':'b-rej'}[s]||'b-off');
+const escQ=s=>String(s==null?'':s).replace(/'/g,"\\'");
+
+/* ================= PIN lock ================= */
+function sha256hex(str){const buf=new TextEncoder().encode(str);return crypto.subtle.digest('SHA-256',buf).then(h=>Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join(''))}
+function lockLeft(){const u=+localStorage.getItem(LOCK_KEY)||0;return Math.max(0,u-Date.now())}
+function lockTick(){
+  const left=lockLeft();
+  if(left>0){
+    const m=Math.floor(left/60000),s=Math.ceil(left%60000/1000);
+    const lk=$('pinLock');lk.textContent='Bahut zyada galat koshish — '+(m>0?m+' min ':'')+s+' sec baad dobara try karo.';lk.classList.remove('hidden');
+    $('pinBtn').disabled=true;document.querySelectorAll('#pinRow input').forEach(i=>i.disabled=true);
+    setTimeout(lockTick,1000);
+  }else{
+    $('pinLock').classList.add('hidden');$('pinBtn').disabled=false;
+    document.querySelectorAll('#pinRow input').forEach(i=>i.disabled=false);
+    localStorage.removeItem(TRIES_KEY);
+  }
+}
+async function unlockPin(){
+  if(lockLeft()>0){lockTick();return}
+  if(!window.crypto||!crypto.subtle){errBox('pinErr','Ye browser secure PIN check support nahi karta — HTTPS wale browser se kholo.');return}
+  const pin=Array.from(document.querySelectorAll('#pinRow input')).map(i=>i.value).join('');
+  if(pin.length!==6||!/^\d{6}$/.test(pin)){errBox('pinErr','6-digit PIN daalo.');return}
+  const btn=$('pinBtn');btn.disabled=true;btn.textContent='Checking…';
+  try{
+    const h=await sha256hex(pin);
+    if(h===PIN_HASH){
+      localStorage.removeItem(TRIES_KEY);localStorage.removeItem(LOCK_KEY);
+      sessionStorage.setItem(PIN_KEY,'1');
+      show('pinScreen',false);checkAuth();
+    }else{
+      const t=(+localStorage.getItem(TRIES_KEY)||0)+1;localStorage.setItem(TRIES_KEY,String(t));
+      document.querySelectorAll('#pinRow input').forEach(i=>i.value='');
+      document.querySelectorAll('#pinRow input')[0].focus();
+      if(t>=MAX_TRIES){localStorage.setItem(LOCK_KEY,String(Date.now()+LOCK_MS));errBox('pinErr','');lockTick()}
+      else errBox('pinErr','Galat PIN. '+(MAX_TRIES-t)+' koshish bachi hai.');
+    }
+  }catch(e){errBox('pinErr','PIN check nahi ho paya — dobara try karo.')}
+  if(lockLeft()<=0)btn.disabled=false;btn.textContent='Unlock';
+}
+/* PIN boxes: auto-advance, backspace goes back, digits only */
+document.querySelectorAll('#pinRow input').forEach((inp,ix,all)=>{
+  inp.addEventListener('input',()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,1);if(inp.value&&ix<5)all[ix+1].focus()});
+  inp.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!inp.value&&ix>0)all[ix-1].focus();if(e.key==='Enter')unlockPin()});
+  inp.addEventListener('paste',e=>{e.preventDefault();const d=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6);d.split('').forEach((c,i)=>{if(all[i])all[i].value=c});if(d.length===6)unlockPin();else if(d.length)all[Math.min(d.length,5)].focus()});
+});
+
+/* ================= Supabase admin auth ================= */
+let ME=null;
+async function checkAuth(){
+  try{
+    const{data:{session}}=await sb.auth.getSession();
+    if(!session){show('loginScreen',true);return}
+    const{data:prof,error}=await sb.from('profiles').select('*').eq('id',session.user.id).single();
+    if(error||!prof||!prof.is_admin){await sb.auth.signOut();show('loginScreen',true);errBox('loginErr','This account is not an admin');return}
+    ME=prof;enterApp();
+  }catch(e){show('loginScreen',true);errBox('loginErr','Login check nahi ho paya — dobara try karo.')}
+}
+async function doLogin(){
+  const em=$('loginEmail').value.trim(),pw=$('loginPass').value;
+  if(!em||!pw){errBox('loginErr','Email aur password dono daalo.');return}
+  const btn=$('loginBtn');btn.disabled=true;btn.textContent='Logging in…';
+  try{
+    const{error}=await sb.auth.signInWithPassword({email:em,password:pw});
+    if(error){errBox('loginErr',error.message||'Login nahi ho paya.');return}
+    errBox('loginErr','');show('loginScreen',false);checkAuth();
+  }catch(e){errBox('loginErr','Login nahi ho paya — dobara try karo.')}
+  btn.disabled=false;btn.textContent='Login';
+}
+$('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+async function doLogout(){
+  sessionStorage.removeItem(PIN_KEY);
+  try{await sb.auth.signOut()}catch(e){}
+  location.reload();
+}
+function enterApp(){
+  show('loginScreen',false);show('app',true);
+  const nm=ME.name||(ME.email||'Admin').split('@')[0];
+  $('adminName').textContent=nm;$('adminEmail').textContent=ME.email||'';
+  $('adminAvatar').textContent=(nm[0]||'A').toUpperCase();
+  buildNav();goTab('dash');loadAll();
+}
+
+/* ================= data ================= */
+let D={orders:[],users:[],funds:[],tickets:[],replies:[],services:[],upi:''};
+let LOADED=false,BUSY=false;
+const userById=id=>(D.users.find(u=>u.id===id)||{});
+const userLabel=id=>{const u=userById(id);return u.email||(u.name||'')||id.slice(0,8)};
+async function loadAll(){
+  if(BUSY)return;BUSY=true;
+  try{
+    const[O,U,F,T]=await Promise.all([
+      api('admin-ops',{action:'list_orders'}),
+      api('admin-ops',{action:'list_users'}),
+      api('admin-ops',{action:'list_funds'}),
+      api('admin-ops',{action:'list_tickets'})
+    ]);
+    if(O&&O.error)throw new Error(O.error);
+    if(U&&U.error)throw new Error(U.error);
+    if(F&&F.error)throw new Error(F.error);
+    if(T&&T.error)throw new Error(T.error);
+    D.orders=(O&&O.rows)||[];D.users=(U&&U.rows)||[];D.funds=(F&&F.rows)||[];D.tickets=(T&&T.rows)||[];D.replies=(T&&T.replies)||[];
+    const{data:sv}=await sb.from('services').select('*').order('cat').order('name');
+    D.services=sv||[];
+    const{data:st}=await sb.from('app_settings').select('value').eq('key','upi_id').single();
+    D.upi=(st&&st.value)||'';
+    LOADED=true;render();
+  }catch(e){toast('Data load nahi hua: '+(e.message||e),false)}
+  BUSY=false;
+}
+</script>
+
+<script>
+/* ================= navigation ================= */
+const TABS=[
+  {id:'dash',label:'Dashboard',icon:'M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z'},
+  {id:'orders',label:'Orders',icon:'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8'},
+  {id:'users',label:'Users',icon:'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75'},
+  {id:'funds',label:'Funds',icon:'M19 7V5a1 1 0 00-1-1H5a2 2 0 000 4h15a1 1 0 011 1v4h-3a2 2 0 000 4h3a1 1 0 001-1v-2M3 5v14a2 2 0 002 2h15a1 1 0 001-1v-4'},
+  {id:'tickets',label:'Tickets',icon:'M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z'},
+  {id:'services',label:'Services',icon:'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z'},
+  {id:'settings',label:'Settings',icon:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6'}
+];
+let TAB='dash',ORD_ST='All',ORD_Q='',USR_Q='',OPEN_TICKET=null,SVC_EDIT=null,SVC_NEW=false;
+const ic=p=>'<svg class="icon" viewBox="0 0 24 24"><path d="'+p+'"/></svg>';
+function tabCount(id){
+  if(id==='funds')return D.funds.filter(f=>f.status==='Pending').length;
+  if(id==='tickets')return D.tickets.filter(t=>t.status==='Open').length;
+  if(id==='orders')return D.orders.filter(o=>o.status==='Pending').length;
+  return 0;
+}
+function buildNav(){
+  $('sideNav').innerHTML=TABS.map(t=>{
+    const c=tabCount(t.id);
+    return '<button data-tab="'+t.id+'" onclick="goTab(\''+t.id+'\')">'+ic(t.icon)+'<span>'+t.label+'</span>'+(c?'<span class="cnt'+(t.id==='funds'||t.id==='tickets'?' red':'')+'">'+c+'</span>':'')+'</button>';
+  }).join('');
+  $('tabBar').innerHTML=TABS.map(t=>{
+    const c=tabCount(t.id);
+    return '<button data-tab="'+t.id+'" onclick="goTab(\''+t.id+'\')">'+t.label+(c?' ('+c+')':'')+'</button>';
+  }).join('');
+}
+function goTab(id){TAB=id;OPEN_TICKET=null;SVC_EDIT=null;SVC_NEW=false;render();window.scrollTo({top:0})}
+function render(){
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB));
+  const v=$('view');
+  if(!LOADED){v.innerHTML='<div class="loading">Loading…</div>';return}
+  buildNav();
+  if(TAB==='dash')v.innerHTML=vDash();
+  else if(TAB==='orders')v.innerHTML=vOrders();
+  else if(TAB==='users')v.innerHTML=vUsers();
+  else if(TAB==='funds')v.innerHTML=vFunds();
+  else if(TAB==='tickets')v.innerHTML=OPEN_TICKET?vThread(OPEN_TICKET):vTickets();
+  else if(TAB==='services')v.innerHTML=vServices();
+  else if(TAB==='settings')v.innerHTML=vSettings();
+  if(TAB==='orders'){const s=$('ordSt');if(s)s.value=ORD_ST;const q=$('ordQ');if(q)q.value=ORD_Q}
+  if(TAB==='users'){const q=$('usrQ');if(q)q.value=USR_Q}
+}
+
+/* ================= Dashboard ================= */
+function vDash(){
+  const bySt=s=>D.orders.filter(o=>o.status===s).length;
+  const pendF=D.funds.filter(f=>f.status==='Pending');
+  const pendAmt=pendF.reduce((a,f)=>a+(+f.amount||0),0);
+  const openT=D.tickets.filter(t=>t.status==='Open').length;
+  const recent=D.orders.slice(0,10);
+  return '<div class="page-head"><div><h2>Dashboard</h2><p>BoostPanel ka live overview — sab kuch real data se.</p></div><button class="btn btn-ghost btn-sm" onclick="loadAll()">Refresh</button></div>'
+  +'<div class="grid-stats">'
+  +'<div class="card stat"><div class="si p">'+ic(TABS[2].icon)+'</div><div><div class="v">'+D.users.length+'</div><div class="l">Total Users</div></div></div>'
+  +'<div class="card stat"><div class="si k">'+ic(TABS[1].icon)+'</div><div><div class="v">'+D.orders.length+'</div><div class="l">Total Orders</div></div></div>'
+  +'<div class="card stat"><div class="si o">'+ic(TABS[3].icon)+'</div><div><div class="v">'+inr(pendAmt)+'</div><div class="l">Pending Funds</div><div class="sub">'+pendF.length+' requests</div></div></div>'
+  +'<div class="card stat"><div class="si g">'+ic(TABS[4].icon)+'</div><div><div class="v">'+openT+'</div><div class="l">Open Tickets</div></div></div>'
+  +'</div>'
+  +'<div class="card"><div style="font-weight:800;margin-bottom:10px">Orders by status</div><div class="chips">'
+  +'<span class="chip">Pending <b>'+bySt('Pending')+'</b></span>'
+  +'<span class="chip">Processing <b>'+bySt('Processing')+'</b></span>'
+  +'<span class="chip">Completed <b>'+bySt('Completed')+'</b></span>'
+  +'<span class="chip">Cancelled <b>'+bySt('Cancelled')+'</b></span>'
+  +'</div></div>'
+  +'<div class="section-title">Recent orders</div>'
+  +(recent.length?'<div class="list">'+recent.map(o=>orderCard(o)).join('')+'</div>':'<div class="card empty">Koi record nahi hai</div>');
+}
+function orderCard(o){
+  const u=userById(o.user_id);
+  return '<div class="row-card"><div class="row-top"><div><div class="t">'+E(o.service_name||'Order')+'</div>'
+  +'<div class="s">'+E(u.email||'')+' · '+fd(o.created_at)+'</div></div>'
+  +'<span class="badge '+stBadge(o.status)+'">'+E(o.status)+'</span></div>'
+  +'<div class="kv"><div><div class="k">Quantity</div><div class="v">'+E(o.quantity)+'</div></div>'
+  +'<div><div class="k">Price</div><div class="v">'+inr(o.price)+'</div></div>'
+  +'<div><div class="k">Provider order</div><div class="v">'+E(o.provider_order_id||'—')+'</div></div></div>'
+  +'<div style="margin-top:9px"><a class="link" href="'+E(o.link)+'" target="_blank" rel="noopener">'+E(o.link)+'</a></div>'
+  +'<div class="actions"><select onchange="changeOrderStatus(\''+o.id+'\',this.value,this)">'
+  +['Pending','Processing','Completed','Cancelled'].map(s=>'<option value="'+s+'"'+(o.status===s?' selected':'')+'>'+s+'</option>').join('')
+  +'</select><span class="mini">Status change karte hi save ho jayega. Cancel karne par user ko refund milega.</span></div></div>';
+}
+
+/* ================= Orders ================= */
+function vOrders(){
+  let list=D.orders;
+  if(ORD_ST!=='All')list=list.filter(o=>o.status===ORD_ST);
+  if(ORD_Q){const q=ORD_Q.toLowerCase();list=list.filter(o=>((o.service_name||'')+' '+(o.link||'')+' '+userLabel(o.user_id)).toLowerCase().includes(q))}
+  return '<div class="page-head"><div><h2>Orders</h2><p>'+list.length+' orders · total '+D.orders.length+'</p></div><button class="btn btn-ghost btn-sm" onclick="loadAll()">Refresh</button></div>'
+  +'<div class="toolbar"><select id="ordSt" onchange="ORD_ST=this.value;render()">'
+  +['All','Pending','Processing','Completed','Cancelled'].map(s=>'<option'+(ORD_ST===s?' selected':'')+'>'+s+'</option>').join('')
+  +'</select><input type="search" id="ordQ" placeholder="Search user, service ya link…" oninput="ORD_Q=this.value;renderList()"></div>'
+  +'<div id="ordList">'+(list.length?'<div class="list">'+list.map(o=>orderCard(o)).join('')+'</div>':'<div class="card empty">Koi record nahi hai</div>')+'</div>';
+}
+function renderList(){
+  const q=( $('ordQ')?$('ordQ').value:'');ORD_Q=q;
+  let list=D.orders;
+  if(ORD_ST!=='All')list=list.filter(o=>o.status===ORD_ST);
+  if(q){const qq=q.toLowerCase();list=list.filter(o=>((o.service_name||'')+' '+(o.link||'')+' '+userLabel(o.user_id)).toLowerCase().includes(q))}
+  const el=$('ordList');if(!el)return;
+  el.innerHTML=list.length?'<div class="list">'+list.map(o=>orderCard(o)).join('')+'</div>':'<div class="card empty">Koi record nahi hai</div>';
+  const inp=$('ordQ');if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}
+}
+async function changeOrderStatus(id,st,sel){
+  const o=D.orders.find(x=>x.id===id);if(!o)return;
+  if(st==='Cancelled'&&o.status!=='Cancelled'&&!confirm('Order cancel karne par user ko '+inr(o.price)+' refund milega. Pakka cancel karna hai?')){sel.value=o.status;return}
+  sel.disabled=true;
+  const r=await api('admin-ops',{action:'set_order_status',id,status:st});
+  if(r&&r.error){toast(r.error,false);sel.value=o.status;sel.disabled=false;return}
+  toast('Order status update ho gaya.',true);loadAll();
+}
+
+/* ================= Users ================= */
+function vUsers(){
+  let list=D.users;
+  if(USR_Q){const q=USR_Q.toLowerCase();list=list.filter(u=>((u.name||'')+' '+(u.email||'')).toLowerCase().includes(q))}
+  return '<div class="page-head"><div><h2>Users</h2><p>'+list.length+' users · total '+D.users.length+'</p></div><button class="btn btn-ghost btn-sm" onclick="loadAll()">Refresh</button></div>'
+  +'<div class="toolbar"><input type="search" id="usrQ" placeholder="Search name ya email…" oninput="USR_Q=this.value;renderUsers()"></div>'
+  +'<div id="usrList">'+(list.length?'<div class="list">'+list.map(u=>userCard(u)).join('')+'</div>':'<div class="card empty">Koi record nahi hai</div>')+'</div>';
+}
+function renderUsers(){
+  const q=($('usrQ')?$('usrQ').value:'');USR_Q=q;
+  let list=D.users;
+  if(q){const qq=q.toLowerCase();list=list.filter(u=>((u.name||'')+' '+(u.email||'')).toLowerCase().includes(q))}
+  const el=$('usrList');if(!el)return;
+  el.innerHTML=list.length?'<div class="list">'+list.map(u=>userCard(u)).join('')+'</div>':'<div class="card empty">Koi record nahi hai</div>';
+  const inp=$('usrQ');if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}
+}
+function userCard(u){
+  return '<div class="row-card"><div class="row-top"><div><div class="t">'+E(u.name||'(no name)')+'</div>'
+  +'<div class="s">'+E(u.email)+' · joined '+fd(u.created_at)+'</div></div>'
+  +'<div style="display:flex;gap:6px;flex-wrap:wrap">'+(u.is_admin?'<span class="badge b-admin">Admin</span>':'')+(u.blocked?'<span class="badge b-block">Blocked</span>':'<span class="badge b-on">Active</span>')+'</div></div>'
+  +'<div class="kv"><div><div class="k">Balance</div><div class="v">'+inr(u.balance)+'</div></div></div>'
+  +'<div class="actions"><input type="number" min="1" step="1" id="bamt-'+u.id+'" placeholder="Amount ₹">'
+  +'<button class="btn btn-sm" onclick="adjBal(\''+u.id+'\',1)">+ Add</button>'
+  +'<button class="btn btn-ghost btn-sm" onclick="adjBal(\''+u.id+'\',-1)">− Deduct</button>'
+  +'<button class="btn '+(u.blocked?'':'btn-danger')+' btn-sm" onclick="toggleBlock(\''+u.id+'\','+(u.blocked?0:1)+')">'+(u.blocked?'Unblock':'Block')+'</button></div></div>';
+}
+async function adjBal(id,sign){
+  const inp=$('bamt-'+id);const a=+((inp&&inp.value)||0);
+  if(!(a>0)){toast('Sahi amount daalo.',false);return}
+  if(sign<0&&!confirm(inr(a)+' deduct karna hai?'))return;
+  const r=await api('admin-ops',{action:'adjust_balance',user_id:id,amount:a,sign:sign});
+  if(r&&r.error){toast(r.error,false);return}
+  toast('Balance update ho gaya'+(r&&r.balance!=null?' — naya balance '+inr(r.balance):'')+'.',true);loadAll();
+}
+async function toggleBlock(id,blocked){
+  if(blocked&&!confirm('User ko block karna hai? Blocked user panel use nahi kar payega.'))return;
+  const r=await api('admin-ops',{action:'block_user',user_id:id,blocked:!!blocked});
+  if(r&&r.error){toast(r.error,false);return}
+  toast(blocked?'User block ho gaya.':'User unblock ho gaya.',true);loadAll();
+}
+
+/* ================= Funds ================= */
+function vFunds(){
+  return '<div class="page-head"><div><h2>Funds</h2><p>UPI top-up requests — approve karne par balance add hota hai.</p></div><button class="btn btn-ghost btn-sm" onclick="loadAll()">Refresh</button></div>'
+  +(D.funds.length?'<div class="list">'+D.funds.map(f=>{
+    return '<div class="row-card"><div class="row-top"><div><div class="t">'+inr(f.amount)+'</div>'
+    +'<div class="s">'+E(userLabel(f.user_id))+' · '+fd(f.created_at)+'</div></div>'
+    +'<span class="badge '+stBadge(f.status)+'">'+E(f.status)+'</span></div>'
+    +'<div class="kv"><div><div class="k">UTR</div><div class="v mono">'+E(f.utr||'—')+'</div></div></div>'
+    +(f.status==='Pending'?'<div class="actions"><button class="btn btn-sm" onclick="fundAct(\''+f.id+'\',true)">Approve</button><button class="btn btn-danger btn-sm" onclick="fundAct(\''+f.id+'\',false)">Reject</button></div>':'')
+    +'</div>';
+  }).join('')+'</div>':'<div class="card empty">Koi record nahi hai</div>');
+}
+async function fundAct(id,ok){
+  if(!ok&&!confirm('Fund request reject karna hai?'))return;
+  const r=await api('admin-ops',{action:'approve_fund',id,approve:ok});
+  if(r&&r.error){toast(r.error,false);return}
+  toast(ok?'Fund approve ho gaya — balance add ho gaya.':'Fund request reject ho gayi.',true);loadAll();
+}
+
+/* ================= Tickets ================= */
+function vTickets(){
+  return '<div class="page-head"><div><h2>Tickets</h2><p>Users ke support tickets — thread khol ke reply karo.</p></div><button class="btn btn-ghost btn-sm" onclick="loadAll()">Refresh</button></div>'
+  +(D.tickets.length?'<div class="list">'+D.tickets.map(t=>{
+    const reps=D.replies.filter(r=>r.ticket_id===t.id).length;
+    return '<div class="row-card" style="cursor:pointer" onclick="OPEN_TICKET=\''+t.id+'\';render()"><div class="row-top"><div><div class="t">'+E(t.subject)+'</div>'
+    +'<div class="s">'+E(userLabel(t.user_id))+' · '+E(t.category||'General')+' · '+fd(t.created_at)+'</div></div>'
+    +'<span class="badge '+stBadge(t.status)+'">'+E(t.status)+'</span></div>'
+    +'<div class="mini" style="margin-top:8px">'+E((t.message||'').slice(0,140))+(t.message&&t.message.length>140?'…':'')+'</div>'
+    +'<div class="mini" style="margin-top:6px">'+reps+' replies · thread kholne ke liye tap karo</div></div>';
+  }).join('')+'</div>':'<div class="card empty">Koi record nahi hai</div>');
+}
+function vThread(id){
+  const t=D.tickets.find(x=>x.id===id);if(!t)return '<div class="card empty">Ticket nahi mila</div>';
+  const reps=D.replies.filter(r=>r.ticket_id===id);
+  return '<div class="page-head"><div><h2>'+E(t.subject)+'</h2><p>'+E(userLabel(t.user_id))+' · '+E(t.category||'General')+' · '+fd(t.created_at)+'</p></div><button class="btn btn-ghost btn-sm" onclick="OPEN_TICKET=null;render()">← Back</button></div>'
+  +'<div class="card"><div class="thread">'
+  +'<div class="bubble user"><div class="who">'+E(userLabel(t.user_id))+' · user</div>'+E(t.message)+'<div class="when">'+fd(t.created_at)+'</div></div>'
+  +reps.map(r=>'<div class="bubble '+(r.author==='Support'?'support':'user')+'"><div class="who">'+E(r.author||'Support')+'</div>'+E(r.body)+'<div class="when">'+fd(r.created_at)+'</div></div>').join('')
+  +'</div><div style="margin-top:16px"><textarea id="replyBody" placeholder="Reply likho…"></textarea>'
+  +'<div class="actions"><button class="btn" onclick="sendReply(\''+t.id+'\')">Send reply</button></div></div></div>';
+}
+async function sendReply(id){
+  const v=$('replyBody').value.trim();
+  if(!v){toast('Reply likho.',false);return}
+  const r=await api('admin-ops',{action:'reply_ticket',ticket_id:id,body:v});
+  if(r&&r.error){toast(r.error,false);return}
+  toast('Reply bhej di gayi.',true);loadAll();
+}
+
+/* ================= Services ================= */
+function vServices(){
+  let h='<div class="page-head"><div><h2>Services</h2><p>'+D.services.length+' services · price per 1000 hai.</p></div><div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" onclick="loadAll()">Refresh</button><button class="btn btn-sm" onclick="SVC_NEW=true;SVC_EDIT=null;render()">+ Add service</button></div></div>';
+  if(SVC_NEW)h+=svcForm(null);
+  if(SVC_EDIT){const s=D.services.find(x=>x.id===SVC_EDIT);if(s)h+=svcForm(s)}
+  h+='<div class="svc-grid">'+D.services.map(s=>{
+    return '<div class="row-card"><div class="svc-cat">'+E(s.cat)+'</div>'
+    +'<div class="t" style="font-weight:800;font-size:15.5px;margin:4px 0 2px;word-break:break-word">'+E(s.name)+'</div>'
+    +'<div class="s" style="font-size:13px;color:var(--mut)">Provider ID: <span class="mono">'+E(s.provider_id)+'</span></div>'
+    +'<div class="kv"><div><div class="k">Price /1000</div><div class="v">'+inr(s.price)+'</div></div>'
+    +'<div><div class="k">Cost /1000</div><div class="v">'+inr(s.cost)+'</div></div>'
+    +'<div><div class="k">Min – Max</div><div class="v">'+E(s.min_qty)+' – '+E(s.max_qty)+'</div></div>'
+    +'<div><div class="k">Refill</div><div class="v" style="font-size:13.5px">'+E(s.refill)+'</div></div>'
+    +'<div><div class="k">Speed /hr</div><div class="v">'+E(s.speed_per_hour||0)+'</div></div>'
+    +'<div><div class="k">Status</div><div class="v"><span class="badge '+(s.enabled?'b-on':'b-off')+'">'+(s.enabled?'Enabled':'Disabled')+'</span></div></div></div>'
+    +'<div class="actions"><button class="btn btn-ghost btn-sm" onclick="SVC_EDIT=\''+s.id+'\';SVC_NEW=false;render()">Edit</button>'
+    +'<button class="btn btn-ghost btn-sm" onclick="toggleSvc(\''+s.id+'\')">'+(s.enabled?'Disable':'Enable')+'</button>'
+    +'<button class="btn btn-danger btn-sm" onclick="delSvc(\''+s.id+'\',\''+escQ(s.name)+'\')">Delete</button></div></div>';
+  }).join('')+'</div>';
+  if(!D.services.length)h+='<div class="card empty">Koi record nahi hai</div>';
+  return h;
+}
+function svcForm(s){
+  const isNew=!s;s=s||{provider_id:'',name:'',cat:'Instagram',cost:0,price:0,min_qty:10,max_qty:1000,refill:'No Refill',speed_per_hour:0,enabled:true};
+  const refills=['No Refill','Refill 30 Days','Refill 60 Days','Refill 365 Days','Lifetime Refill'];
+  return '<div class="card" style="margin-bottom:14px"><div style="font-weight:800;font-size:16px;margin-bottom:12px">'+(isNew?'Add new service':'Edit service')+'</div>'
+  +'<div class="form-grid">'
+  +'<div class="field"><label>Provider ID</label><input id="sf-pid" value="'+E(s.provider_id)+'"'+(isNew?'':' disabled')+' placeholder="e.g. 607"></div>'
+  +'<div class="field"><label>Service name</label><input id="sf-name" value="'+E(s.name)+'" placeholder="Instagram Followers [Slow]"></div>'
+  +'<div class="field"><label>Category</label><select id="sf-cat" style="width:100%;padding:13px 14px;border:2px solid #e2e8f0;border-radius:12px;background:#fbfbff">'
+  +['Instagram','YouTube','TikTok','Facebook','Telegram'].map(c=>'<option'+(s.cat===c?' selected':'')+'>'+c+'</option>').join('')+'</select></div>'
+  +'<div class="field"><label>Cost /1000 (₹)</label><input id="sf-cost" type="number" step="0.01" min="0" value="'+E(s.cost)+'"></div>'
+  +'<div class="field"><label>Price /1000 (₹)</label><input id="sf-price" type="number" step="0.01" min="0" value="'+E(s.price)+'"></div>'
+  +'<div class="field"><label>Min qty</label><input id="sf-min" type="number" min="1" value="'+E(s.min_qty)+'"></div>'
+  +'<div class="field"><label>Max qty</label><input id="sf-max" type="number" min="1" value="'+E(s.max_qty)+'"></div>'
+  +'<div class="field"><label>Refill</label><select id="sf-refill" style="width:100%;padding:13px 14px;border:2px solid #e2e8f0;border-radius:12px;background:#fbfbff">'
+  +refills.map(r=>'<option'+(s.refill===r?' selected':'')+'>'+r+'</option>').join('')+'</select></div>'
+  +'<div class="field"><label>Speed /hour</label><input id="sf-spd" type="number" min="0" value="'+E(s.speed_per_hour||0)+'"></div>'
+  +'<div class="field"><label>Enabled</label><select id="sf-en" style="width:100%;padding:13px 14px;border:2px solid #e2e8f0;border-radius:12px;background:#fbfbff"><option value="1"'+(s.enabled?' selected':'')+'>Yes</option><option value="0"'+(!s.enabled?' selected':'')+'>No</option></select></div>'
+  +'</div><div class="actions"><button class="btn" onclick="saveSvc('+(isNew?'null':'\''+s.id+'\'')+')">Save service</button>'
+  +'<button class="btn btn-ghost" onclick="SVC_NEW=false;SVC_EDIT=null;render()">Cancel</button></div></div>';
+}
+async function saveSvc(id){
+  const svc={
+    provider_id:$('sf-pid').value.trim(),name:$('sf-name').value.trim(),cat:$('sf-cat').value,
+    cost:+$('sf-cost').value||0,price:+$('sf-price').value||0,min_qty:+$('sf-min').value||10,
+    max_qty:+$('sf-max').value||1000,refill:$('sf-refill').value,speed_per_hour:+$('sf-spd').value||0,
+    enabled:$('sf-en').value==='1'
+  };
+  if(id)svc.id=id;
+  if(!svc.name||!svc.provider_id||!(svc.price>0)||!(svc.min_qty>0)||svc.max_qty<svc.min_qty){toast('Service details sahi bharo (max, min se kam nahi).',false);return}
+  const r=await api('admin-ops',{action:'save_service',service:svc});
+  if(r&&r.error){toast(r.error,false);return}
+  SVC_NEW=false;SVC_EDIT=null;toast('Service save ho gayi.',true);loadAll();
+}
+async function toggleSvc(id){
+  const s=D.services.find(x=>x.id===id);if(!s)return;
+  const r=await api('admin-ops',{action:'save_service',service:{id:s.id,provider_id:s.provider_id,name:s.name,cat:s.cat,cost:s.cost,price:s.price,min_qty:s.min_qty,max_qty:s.max_qty,refill:s.refill,speed_per_hour:s.speed_per_hour,enabled:!s.enabled}});
+  if(r&&r.error){toast(r.error,false);return}
+  toast(s.enabled?'Service disable ho gayi.':'Service enable ho gayi.',true);loadAll();
+}
+async function delSvc(id,name){
+  if(!confirm('"'+name+'" delete karna hai? Ye wapas nahi aayega.'))return;
+  const r=await api('admin-ops',{action:'delete_service',id});
+  if(r&&r.error){toast(r.error,false);return}
+  toast('Service delete ho gayi.',true);loadAll();
+}
+
+/* ================= Settings ================= */
+function vSettings(){
+  return '<div class="page-head"><div><h2>Settings</h2><p>Panel ki basic settings.</p></div></div>'
+  +'<div class="card"><div class="field"><label for="setUpi">UPI ID (funds ke liye)</label>'
+  +'<input id="setUpi" value="'+E(D.upi)+'" placeholder="yourname@upi"></div>'
+  +'<button class="btn" onclick="saveSettings()">Save settings</button>'
+  +'<div class="note"><b>Note:</b> Provider (GiantPanel) API key aur Razorpay keys server-side Edge Function secrets me hain — ye yahan se change nahi hote aur yahan dikhte bhi nahi. Sirf UPI ID yahan se badli ja sakti hai.</div></div>';
+}
+async function saveSettings(){
+  const upi=$('setUpi').value.trim();
+  if(!upi){toast('UPI ID daalo.',false);return}
+  const r=await api('admin-ops',{action:'update_settings',upi_id:upi});
+  if(r&&r.error){toast(r.error,false);return}
+  D.upi=upi;toast('Settings save ho gayi.',true);
+}
+
+/* ================= boot ================= */
+(function boot(){
+  if(lockLeft()>0){lockTick()}else{lockTick()}
+  if(sessionStorage.getItem(PIN_KEY)==='1'){show('pinScreen',false);checkAuth()}
+  else{show('pinScreen',true);const f=document.querySelectorAll('#pinRow input')[0];if(f)setTimeout(()=>f.focus(),300)}
+})();
+</script>
+</body>
+</html>
