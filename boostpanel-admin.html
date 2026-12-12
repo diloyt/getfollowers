@@ -354,6 +354,7 @@ let D={orders:[],users:[],funds:[],tickets:[],replies:[],services:[],upi:''};
 let LOADED=false,BUSY=false;
 const userById=id=>(D.users.find(u=>u.id===id)||{});
 const userLabel=id=>{const u=userById(id);return u.email||(u.name||'')||id.slice(0,8)};
+function normSt(s){s=String(s||'').trim().toLowerCase().replace(/_/g,' ');if(s=='in progress'||s=='inprogress'||s=='processing')return 'Processing';if(s=='canceled'||s=='cancelled')return 'Cancelled';if(s=='partial')return 'Completed';if(s=='completed')return 'Completed';if(s=='pending')return 'Pending';if(s=='failed')return 'Failed';return String(s||'').trim()||'Pending'}
 async function loadAll(){
   if(BUSY)return;BUSY=true;
   try{
@@ -367,7 +368,7 @@ async function loadAll(){
     if(U&&U.error)throw new Error(U.error);
     if(F&&F.error)throw new Error(F.error);
     if(T&&T.error)throw new Error(T.error);
-    D.orders=(O&&O.rows)||[];D.users=(U&&U.rows)||[];D.funds=(F&&F.rows)||[];D.tickets=(T&&T.rows)||[];D.replies=(T&&T.replies)||[];
+    D.orders=((O&&O.rows)||[]).map(o=>({...o,status:normSt(o.status)}));D.users=(U&&U.rows)||[];D.funds=(F&&F.rows)||[];D.tickets=(T&&T.rows)||[];D.replies=(T&&T.replies)||[];
     const{data:sv}=await sb.from('services').select('*').order('cat').order('name');
     D.services=sv||[];
     const{data:st}=await sb.from('app_settings').select('value').eq('key','upi_id').single();
@@ -394,7 +395,7 @@ const ic=p=>'<svg class="icon" viewBox="0 0 24 24"><path d="'+p+'"/></svg>';
 function tabCount(id){
   if(id==='funds')return D.funds.filter(f=>f.status==='Pending').length;
   if(id==='tickets')return D.tickets.filter(t=>t.status==='Open').length;
-  if(id==='orders')return D.orders.filter(o=>o.status==='Pending').length;
+  if(id==='orders')return D.orders.filter(o=>normSt(o.status)==='Pending').length;
   return 0;
 }
 function buildNav(){
@@ -426,7 +427,7 @@ function render(){
 
 /* ================= Dashboard ================= */
 function vDash(){
-  const bySt=s=>D.orders.filter(o=>o.status===s).length;
+  const bySt=s=>D.orders.filter(o=>normSt(o.status)===s).length;
   const pendF=D.funds.filter(f=>f.status==='Pending');
   const pendAmt=pendF.reduce((a,f)=>a+(+f.amount||0),0);
   const openT=D.tickets.filter(t=>t.status==='Open').length;
@@ -451,20 +452,20 @@ function orderCard(o){
   const u=userById(o.user_id);
   return '<div class="row-card"><div class="row-top"><div><div class="t">'+E(o.service_name||'Order')+'</div>'
   +'<div class="s">'+E(u.email||'')+' · '+fd(o.created_at)+'</div></div>'
-  +'<span class="badge '+stBadge(o.status)+'">'+E(o.status)+'</span></div>'
+  +'<span class="badge '+stBadge(normSt(o.status))+'">'+E(normSt(o.status))+'</span></div>'
   +'<div class="kv"><div><div class="k">Quantity</div><div class="v">'+E(o.quantity)+'</div></div>'
   +'<div><div class="k">Price</div><div class="v">'+inr(o.price)+'</div></div>'
   +'<div><div class="k">Provider order</div><div class="v">'+E(o.provider_order_id||'—')+'</div></div></div>'
   +'<div style="margin-top:9px"><a class="link" href="'+E(o.link)+'" target="_blank" rel="noopener">'+E(o.link)+'</a></div>'
   +'<div class="actions"><select onchange="changeOrderStatus(\''+o.id+'\',this.value,this)">'
-  +['Pending','Processing','Completed','Cancelled'].map(s=>'<option value="'+s+'"'+(o.status===s?' selected':'')+'>'+s+'</option>').join('')
+  +['Pending','Processing','Completed','Cancelled'].map(s=>'<option value="'+s+'"'+(normSt(o.status)===s?' selected':'')+'>'+s+'</option>').join('')
   +'</select><span class="mini">Status change karte hi save ho jayega. Cancel karne par user ko refund milega.</span></div></div>';
 }
 
 /* ================= Orders ================= */
 function vOrders(){
   let list=D.orders;
-  if(ORD_ST!=='All')list=list.filter(o=>o.status===ORD_ST);
+  if(ORD_ST!=='All')list=list.filter(o=>normSt(o.status)===ORD_ST);
   if(ORD_Q){const q=ORD_Q.toLowerCase();list=list.filter(o=>((o.service_name||'')+' '+(o.link||'')+' '+userLabel(o.user_id)).toLowerCase().includes(q))}
   return '<div class="page-head"><div><h2>Orders</h2><p>'+list.length+' orders · total '+D.orders.length+'</p></div><button class="btn btn-ghost btn-sm" onclick="loadAll()">Refresh</button></div>'
   +'<div class="toolbar"><select id="ordSt" onchange="ORD_ST=this.value;render()">'
@@ -475,7 +476,7 @@ function vOrders(){
 function renderList(){
   const q=( $('ordQ')?$('ordQ').value:'');ORD_Q=q;
   let list=D.orders;
-  if(ORD_ST!=='All')list=list.filter(o=>o.status===ORD_ST);
+  if(ORD_ST!=='All')list=list.filter(o=>normSt(o.status)===ORD_ST);
   if(q){const qq=q.toLowerCase();list=list.filter(o=>((o.service_name||'')+' '+(o.link||'')+' '+userLabel(o.user_id)).toLowerCase().includes(q))}
   const el=$('ordList');if(!el)return;
   el.innerHTML=list.length?'<div class="list">'+list.map(o=>orderCard(o)).join('')+'</div>':'<div class="card empty">Koi record nahi hai</div>';
