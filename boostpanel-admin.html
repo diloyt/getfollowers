@@ -8,7 +8,7 @@
 <meta name="description" content="BoostPanel admin dashboard — manage orders, users, funds, tickets and services.">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -169,6 +169,47 @@ textarea:focus{border-color:var(--purple);box-shadow:0 0 0 4px #7c3aed22}
   .stat .si{width:40px;height:40px}
   .btn{padding:12px 20px}
 }
+/* ===== BoostPanel main-design restyle (appended 2026-12-15) =====
+   Matches boostpanel-final.html: Poppins, pink gradient #f43f8e->#d61c8f->#8b2fd6,
+   premium white cards (1.5px #f3d7e8), compact spacing, 5px side gaps on mobile.
+   Content untouched — CSS only. */
+:root{
+  --bg:#eef0f3;--card:#ffffff;--ink:#1c1226;--mut:#5c5468;--line:#ece7f0;
+  --grad:linear-gradient(92deg,#f43f8e 0%,#d61c8f 42%,#8b2fd6 100%);
+  --purple:#7c3aed;--pink:#ec4899;--orange:#f59e0b;
+  --green:#0e9f6e;--greenbg:#dcfce7;--red:#e02424;--redbg:#fee2e2;
+  --amber:#b45309;--amberbg:#fef3c7;--blue:#1d4ed8;--bluebg:#dbeafe;
+  --sh:0 4px 18px rgba(28,18,38,.06);--sh2:0 10px 30px rgba(214,28,143,.10);
+}
+html,body{overflow-x:clip}
+body{font-family:'Poppins','Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3,.serif{font-family:'Poppins','Plus Jakarta Sans',system-ui,sans-serif}
+a{color:#d61c8f}
+.btn{border-radius:14px;box-shadow:0 10px 24px rgba(214,28,143,.3)}
+.btn-ghost{border:1.5px solid #e7dcef}
+.card{border:1.5px solid #f3d7e8;border-radius:18px;box-shadow:var(--sh)}
+.row-card{border:1.5px solid #f3d7e8}
+.auth-wrap{padding:20px 5px;background:radial-gradient(700px 420px at 85% -10%,#f43f8e22,transparent 60%),radial-gradient(800px 460px at 5% 0%,#8b2fd61f,transparent 60%),linear-gradient(180deg,#ffffff,#fff5fa)}
+.auth-card{border:1.5px solid #f3d7e8;border-radius:20px}
+.field input:focus,.toolbar input:focus,.toolbar select:focus,textarea:focus,.actions select:focus,.actions input:focus{border-color:#d61c8f;box-shadow:0 0 0 4px rgba(214,28,143,.14)}
+.pin-row input:focus{border-color:#d61c8f;box-shadow:0 0 0 4px rgba(214,28,143,.14)}
+.brand b{font-family:'Poppins',sans-serif}
+.topbar b{font-family:'Poppins',sans-serif}
+.nav button.on{background:linear-gradient(90deg,#f43f8e14,#d61c8f14,#8b2fd614);color:#d61c8f}
+.nav button .cnt{background:#fff0f7;color:#d61c8f}
+.tabbar button.on{background:var(--grad)}
+.bubble.support{background:linear-gradient(135deg,#f43f8e12,#d61c8f12);border:1px solid #f6c3dd}
+.content{padding:20px 5px 50px}
+@media(max-width:900px){
+  .topbar{padding:11px 5px}
+  .tabbar{padding:10px 5px}
+  .content{padding:16px 5px 46px}
+}
+@media(max-width:480px){
+  .content{padding:14px 5px 46px}
+  .auth-card{padding:28px 16px 22px}
+}
+
 </style>
 </head>
 <body>
