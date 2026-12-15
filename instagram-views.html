@@ -25,11 +25,11 @@ body{font:15px/1.65 'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Robot
 h1,h2,h3,.hf{font-family:Merriweather,Georgia,serif;line-height:1.25}
 a{color:var(--pu);text-decoration:none}
 img{max-width:100%}
-.w{max-width:1080px;margin:0 auto;padding:0 16px}
+.w{max-width:none;margin:0 auto;padding:0 5px}
 /* sticky header */
 .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);transition:box-shadow .25s}
 .topbar.sc{box-shadow:0 8px 24px rgba(26,26,46,.12)}
-.tb-in{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;max-width:1080px;margin:0 auto;padding:10px 16px}
+.tb-in{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:0 auto;padding:10px 5px}
 .br{display:flex;align-items:center;gap:9px;font-family:Merriweather,serif;font-weight:900;font-size:19px;color:var(--t);white-space:nowrap}
 .br img{width:30px;height:30px}
 .nav{display:flex;align-items:center;gap:4px;margin-left:auto;min-width:0}
@@ -139,7 +139,7 @@ table.pt{width:100%;border-collapse:collapse;background:#fff;min-width:640px}
 .ck li b{color:var(--pu)}
 .ck li span.tick{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--g);color:#fff;font-weight:900;align-items:center;justify-content:center;margin-right:10px;font-size:14px}
 /* faq */
-.faq{max-width:760px;margin:30px auto 0}
+.faq{max-width:none;margin:30px auto 0}
 .qi{background:#fff;border:1px solid var(--bd);border-radius:14px;margin-bottom:10px;overflow:hidden;box-shadow:var(--sh);transition:box-shadow .25s}
 .qi.open{box-shadow:var(--sh2);border-color:#ddd6fe}
 .qa{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;padding:17px 18px;font:inherit;font-weight:700;font-size:15px;text-align:left;cursor:pointer;color:var(--t)}
@@ -181,9 +181,9 @@ footer a:hover{color:#f9a8d4}
 }
 /* ===== BoostPanel main-design restyle (appended 2026-12-15) =====
    Matches boostpanel-final.html: Poppins, pink gradient #f43f8e->#d61c8f->#8b2fd6,
-   premium white cards (1.5px #f3d7e8), compact spacing, 5px side gaps on mobile,
-   FLUID container on desktop: full width minus small side gaps, capped at 1400px
-   only on very wide screens. Content untouched — CSS only. */
+   premium white cards (1.5px #f3d7e8), compact spacing, 5px side gaps at EVERY width,
+   FLUID container on desktop: FULL MAX width, only 5px side gaps
+   at every width. Content untouched — CSS only. */
 :root{
   --g:linear-gradient(92deg,#f43f8e 0%,#d61c8f 42%,#8b2fd6 100%);
   --g2:linear-gradient(135deg,#f43f8e,#d61c8f 55%,#8b2fd6);
@@ -195,10 +195,10 @@ html,body{overflow-x:clip}
 body{font-family:'Poppins','Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--t);font-size:15px;line-height:1.55;padding-bottom:24px}
 h1,h2,h3,.hf{font-family:'Poppins','Plus Jakarta Sans',system-ui,sans-serif}
 a{color:#d61c8f}
-.w{max-width:480px;margin:0 auto;padding:0 5px}
+.w{max-width:none;margin:0 auto;padding:0 5px}
 /* topbar */
 .topbar{background:#fff;border-bottom:1px solid var(--bd);box-shadow:0 2px 14px rgba(28,18,38,.04)}
-.tb-in{max-width:480px;margin:0 auto;padding:8px 5px;gap:6px 10px}
+.tb-in{max-width:none;margin:0 auto;padding:8px 5px;gap:6px 10px}
 .br{font-family:'Poppins',sans-serif;font-size:17px}
 .nav a{font-size:13px;padding:8px 10px}
 .nav a:hover{background:#fff0f7;color:#d61c8f}
@@ -283,12 +283,12 @@ footer a:hover{color:#7c3aed}
   .hero{padding:26px 10px 28px}
 }
 /* desktop — FLUID container: content uses the full viewport width minus small side
-   gaps (16-24px), capped at 1400px only on very wide screens. No narrow centred column. */
+   gaps (5px) at every width. No caps, no narrow centred column. */
 @media(min-width:761px){
-  .w{max-width:1400px;width:100%;padding-left:clamp(16px,2vw,24px);padding-right:clamp(16px,2vw,24px)}
-  .tb-in{max-width:1400px;width:100%;padding:10px clamp(16px,2vw,24px)}
-  .hero{max-width:1400px;width:calc(100% - clamp(32px,4vw,48px));margin:12px auto 0;padding:44px 24px}
-  .faq{max-width:1000px}
+  .w{max-width:none;width:100%;padding-left:5px;padding-right:5px}
+  .tb-in{max-width:none;width:100%;padding:10px 5px}
+  .hero{max-width:none;width:calc(100% - 10px);margin:12px auto 0;padding:44px 24px}
+  .faq{max-width:none}
   .sec{padding:44px 0}
   .svc-grid{grid-template-columns:repeat(2,1fr);gap:16px;margin-top:30px}
   .choose,.why{grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
