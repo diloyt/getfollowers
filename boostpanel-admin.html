@@ -200,6 +200,11 @@ a{color:#d61c8f}
 .tabbar button.on{background:var(--grad)}
 .bubble.support{background:linear-gradient(135deg,#f43f8e12,#d61c8f12);border:1px solid #f6c3dd}
 .content{padding:20px 5px 50px}
+/* desktop — FLUID content: full width of the area beside the sidebar minus small
+   side gaps (16-24px), capped at 1400px only on very wide screens. */
+@media(min-width:901px){
+  .content{max-width:1400px;padding:26px clamp(16px,2vw,24px) 60px}
+}
 @media(max-width:900px){
   .topbar{padding:11px 5px}
   .tabbar{padding:10px 5px}
