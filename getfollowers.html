@@ -212,6 +212,38 @@ footer .copy{font-size:12.5px;color:var(--ink-3)}
 .pay-opt span{display:block;font-size:12.5px;color:var(--ink-2)}
 .btn-grad{width:100%;background:var(--grad);color:#fff;font-weight:800;font-size:15.5px;padding:15px;border-radius:14px;min-height:54px;box-shadow:0 12px 26px rgba(214,28,143,.3);margin-top:16px}
 .btn-grad:active{transform:scale(.99)}
+/* ===== In-page payment (Add Fund Step 2) ===== */
+#payStep{margin-top:16px}
+.pay-sum{background:var(--grad);border-radius:16px;color:#fff;padding:14px 16px;box-shadow:0 12px 26px rgba(214,28,143,.28)}
+.pay-sum .ps-lbl{font-size:11px;font-weight:800;letter-spacing:.12em;opacity:.9;text-transform:uppercase}
+.pay-sum .ps-amt{font-family:"Poppins",sans-serif;font-size:26px;font-weight:800;margin-top:2px}
+.pay-sum .ps-sub{font-size:12px;opacity:.92}
+.pay-sum .ps-change{float:right;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff;font-weight:800;font-size:12px;padding:7px 12px;border-radius:999px;min-height:34px}
+.pay-apps{display:flex;flex-direction:column;gap:9px}
+.pay-app{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1.5px solid var(--line-2);border-radius:14px;padding:11px 13px;min-height:58px;text-align:left;cursor:pointer}
+.pay-app:active{transform:scale(.98);border-color:var(--magenta);background:#fff0f7}
+.pay-app .pa-mid{flex:1;min-width:0}
+.pay-app .pa-mid b{display:block;font-size:14px}
+.pay-app .pa-mid span{font-size:11.5px;color:var(--ink-2)}
+.pay-app .wpr-arrow{margin-left:auto;color:var(--magenta);font-size:17px;font-weight:800;flex:0 0 auto}
+.pay-app:disabled{opacity:.55}
+.pay-ic.gpay{background:linear-gradient(135deg,#4285f4,#34a853);font-size:12px}
+.pay-ic.phonepe{background:linear-gradient(135deg,#5f259f,#7b2fbe);font-size:11px}
+.pay-ic.paytm{background:linear-gradient(135deg,#002e6e,#00b9f1);font-size:11px}
+.pay-ic.bhim{background:linear-gradient(135deg,#ed752e,#4caf50);font-size:11px}
+.pay-ic.qr{background:linear-gradient(135deg,#2b1538,#7a1c5c);font-size:10px}
+.pay-vpa-row{display:flex;gap:8px}
+.pay-vpa-row input{flex:1;min-width:0}
+.pay-vpa-row .btn-grad{width:auto;margin-top:0;padding:12px 20px;min-height:50px;white-space:nowrap;flex:0 0 auto}
+.pay-hint{font-size:11.5px;color:var(--ink-2);margin-top:8px;line-height:1.5}
+.pay-qr-box{margin-top:12px;background:#fff;border:1.5px solid var(--line-2);border-radius:16px;padding:16px;text-align:center}
+.pay-qr-box img{width:200px;height:200px;max-width:72vw;margin:0 auto;display:block}
+.pay-qr-box p{font-size:12px;color:var(--ink-2);margin-top:10px;line-height:1.5}
+.pay-qr-box .qr-link{display:inline-block;margin-top:8px;font-weight:800;color:var(--magenta);font-size:13px}
+.pay-result{margin-top:12px;border-radius:16px;padding:15px 16px;text-align:center;font-weight:700;font-size:14px;line-height:1.5}
+.pay-result.ok{background:#e8f8f1;color:#087a4e;border:1.5px solid #bfe8d4}
+.pay-result.bad{background:#ffecec;color:#b91c1c;border:1.5px solid #f6c6c6}
+.pay-result small{display:block;font-weight:600;font-size:12px;margin-top:4px}
 .btn-ghost{width:100%;border:1.5px solid var(--line-2);font-weight:800;font-size:14.5px;padding:13px;border-radius:14px;min-height:50px;margin-top:10px;background:#fff}
 .txn{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line)}
 .txn .t-ic{width:40px;height:40px;border-radius:12px;background:var(--surface-soft);display:grid;place-items:center;color:var(--magenta);flex:0 0 auto}
@@ -1424,8 +1456,28 @@ body.has-cart{padding-bottom:calc(var(--bottom-nav-h) + max(env(safe-area-inset-
         <label class="pay-opt"><span class="pay-ic upi">UPI</span><span><b>UPI</b><span>Pay via any UPI app</span></span><input type="radio" name="paym" value="upi" checked><span class="pay-check">✓</span></label>
       </div>
     </div>
-    <button class="btn-grad" id="addFundBtn">Add Money to Wallet</button>
+    <button class="btn-grad" id="addFundBtn">Continue to Payment</button>
     <p class="secure-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>Secure · Min ₹10 · Instant credit</p>
+    <!-- Step 2 — in-page payment (same page, no navigation away) -->
+    <div id="payStep" style="display:none">
+      <div class="pay-sum"><button class="ps-change" id="payChangeAmt" type="button">Change</button><div class="ps-lbl">Add to wallet</div><div class="ps-amt" id="paySumAmt">₹100</div><div class="ps-sub">UPI · Instant credit · No extra charges</div></div>
+      <div class="field" style="margin-top:16px"><label>Pay with UPI app</label>
+        <div class="pay-apps" id="payApps">
+          <button class="pay-app" type="button" data-app="google_pay"><span class="pay-ic gpay">G</span><span class="pa-mid"><b>Google Pay</b><span>Open Google Pay app to pay</span></span><span class="wpr-arrow">→</span></button>
+          <button class="pay-app" type="button" data-app="phonepe"><span class="pay-ic phonepe">Pe</span><span class="pa-mid"><b>PhonePe</b><span>Open PhonePe app to pay</span></span><span class="wpr-arrow">→</span></button>
+          <button class="pay-app" type="button" data-app="paytm"><span class="pay-ic paytm">Pt</span><span class="pa-mid"><b>Paytm UPI</b><span>Open Paytm app to pay</span></span><span class="wpr-arrow">→</span></button>
+          <button class="pay-app" type="button" data-app="bhim"><span class="pay-ic bhim">BH</span><span class="pa-mid"><b>BHIM UPI</b><span>Open BHIM app to pay</span></span><span class="wpr-arrow">→</span></button>
+        </div>
+      </div>
+      <div class="field"><label for="payVpa">Pay with UPI ID</label>
+        <div class="pay-vpa-row"><input id="payVpa" type="text" inputmode="email" autocomplete="off" placeholder="yourname@okhdfc"><button class="btn-grad" id="payVpaBtn" type="button">Pay</button></div>
+        <p class="pay-hint">Note: typing a UPI ID to collect payment is being phased out by NPCI — Pay opens the UPI checkout with your ID saved, and the app options above are the fastest way to pay.</p>
+      </div>
+      <button class="pay-app" type="button" id="payQrBtn"><span class="pay-ic qr">QR</span><span class="pa-mid"><b>Show QR code</b><span>Scan with any UPI app</span></span><span class="wpr-arrow">→</span></button>
+      <div class="pay-qr-box" id="payQrBox" style="display:none"><img id="payQrImg" alt="UPI QR code"><p>Scan this QR with Google Pay, PhonePe, Paytm or any UPI app to pay <b id="payQrAmt"></b>.</p><a class="qr-link" id="payQrLink" href="#" target="_blank" rel="noopener">Open payment link instead →</a></div>
+      <div class="pay-result ok" id="payResultOk" style="display:none"></div>
+      <div class="pay-result bad" id="payResultBad" style="display:none"></div>
+    </div>
   </div>
 </section>
 
@@ -2030,6 +2082,78 @@ function syncFundMobileField(){
     if (inp && !inp.value){ try { inp.value = localStorage.getItem('bp_mobile') || ''; } catch(e){} }
   }
 }
+/* In-page payment (Add Fund Step 2): the payment page lives inside Add Fund.
+   Step 1 collects the amount; Step 2 shows UPI apps / UPI ID / QR on the same
+   page. The actual money movement still goes through Razorpay Checkout (a modal
+   over this page) — checkout.js has no API to embed its payment sheet inside
+   the page itself. UPI intent opens the chosen app from that modal. */
+var payAmt = 0;
+function payStepEls(){ return { step: $('payStep'), btn: $('addFundBtn') }; }
+function resetPayStep(){
+  var p = payStepEls();
+  if (p.step) p.step.style.display = 'none';
+  if (p.btn){ p.btn.style.display = ''; p.btn.textContent = 'Continue to Payment'; }
+  var f = document.querySelectorAll('#view-addfund > .wrap > .field');
+  for (var i = 0; i < f.length; i++){ if (f[i].id !== 'fundMobileField') f[i].style.display = ''; }
+  var ok = $('payResultOk'), bad = $('payResultBad'), qr = $('payQrBox');
+  if (ok) ok.style.display = 'none';
+  if (bad) bad.style.display = 'none';
+  if (qr) qr.style.display = 'none';
+}
+function showPayStep(amt){
+  payAmt = amt;
+  var sum = $('paySumAmt'); if (sum) sum.textContent = money(amt);
+  var p = payStepEls();
+  var f = document.querySelectorAll('#view-addfund > .wrap > .field');
+  for (var i = 0; i < f.length; i++){ if (f[i].id !== 'fundMobileField') f[i].style.display = 'none'; }
+  if (p.btn) p.btn.style.display = 'none';
+  if (p.step){ p.step.style.display = ''; p.step.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+  var vpa = $('payVpa');
+  if (vpa && !vpa.value){ try { vpa.value = localStorage.getItem('bp_vpa') || ''; } catch(e){} }
+}
+function payShowResult(ok, html){
+  var good = $('payResultOk'), bad = $('payResultBad');
+  if (ok){ if (good){ good.innerHTML = html; good.style.display = ''; } if (bad) bad.style.display = 'none'; }
+  else { if (bad){ bad.innerHTML = html; bad.style.display = ''; } if (good) good.style.display = 'none'; }
+}
+async function openRazorpayCheckout(amt, mob, upiCfg){
+  var btns = document.querySelectorAll('#payApps .pay-app, #payVpaBtn, #payQrBtn');
+  for (var i = 0; i < btns.length; i++) btns[i].disabled = true;
+  try {
+    var r = await apiFn('razorpay-create-order', {amount: amt});
+    if (!r || !r.ok || !r.order_id) throw new Error((r && r.error) || 'Razorpay order could not be created');
+    try { await loadRazorpayScript(); } catch(e){
+      var lr = await apiFn('razorpay-create-link', {amount: amt, return_url: location.href.split('#')[0]});
+      if (!lr || !lr.ok || !lr.short_url) throw new Error((lr && lr.error) || 'Payment link could not be created');
+      try { localStorage.setItem('bp_pending_link', JSON.stringify({link_id: lr.link_id, amount: amt})); } catch(e2){}
+      window.open(lr.short_url, '_blank');
+      toast('Complete the payment in the new tab — balance credits automatically');
+      return;
+    }
+    var rzp = new Razorpay({
+      key: r.key_id, order_id: r.order_id, amount: Math.round(amt * 100), currency: 'INR',
+      name: 'BoostPanel', description: 'Wallet top-up ' + money(amt),
+      prefill: { name: (authUser.user_metadata && authUser.user_metadata.name) || '', email: authUser.email || '', contact: mob },
+      method: { upi: true },
+      config: { display: { blocks: { upi: { name: 'Pay via UPI', instruments: [{ method: 'upi', flows: upiCfg.flows, apps: upiCfg.apps }] } }, sequence: ['block.upi'], preferences: { show_default_blocks: false } } },
+      theme: { color: '#ec2c7a' },
+      handler: async function(resp){
+        try {
+          var v = await apiFn('razorpay-verify', {razorpay_order_id: resp.razorpay_order_id, razorpay_payment_id: resp.razorpay_payment_id, razorpay_signature: resp.razorpay_signature});
+          if (v && v.ok){
+            await refreshProfile(); await refreshTxns();
+            payShowResult(true, '✓ ' + money(amt) + ' added to wallet<small>New balance: ' + money(typeof walletBalance === 'number' ? walletBalance : amt) + ' · <a href="#" onclick="showView(\'wallet\');return false;">View wallet →</a></small>');
+            toast(money(amt) + ' added to wallet');
+          } else payShowResult(false, 'Payment could not be verified<small>' + ((v && v.error) || 'Please check your wallet or contact support.') + '</small>');
+        } catch(e){ payShowResult(false, 'Payment verification failed<small>' + (e.message || '') + '</small>'); }
+      },
+      modal: { ondismiss: function(){ payShowResult(false, 'Payment cancelled<small>No money was deducted. You can try again.</small>'); } }
+    });
+    rzp.open();
+  } catch(e){ payShowResult(false, 'Could not start payment<small>' + (e.message || '') + '</small>'); }
+  finally { for (var j = 0; j < btns.length; j++) btns[j].disabled = false; }
+}
+/* Step 1 button: validate, then reveal the in-page payment section. */
 async function startTopup(){
   var amt = parseFloat($('amtInput').value);
   if (!amt || amt < 10){ toast('Minimum add amount is ₹10'); return; }
@@ -2048,39 +2172,44 @@ async function startTopup(){
     }
     await saveMobileToAccount(mob);
   }
-  var btn = $('addFundBtn');
-  if (btn){ btn.textContent = 'Creating payment…'; btn.disabled = true; }
-  try {
-    var r = await apiFn('razorpay-create-order', {amount: amt});
-    if (!r || !r.ok || !r.order_id) throw new Error((r && r.error) || 'Razorpay order could not be created');
-    try { await loadRazorpayScript(); } catch(e){
-      var lr = await apiFn('razorpay-create-link', {amount: amt, return_url: location.href.split('#')[0]});
-      if (!lr || !lr.ok || !lr.short_url) throw new Error((lr && lr.error) || 'Payment link could not be created');
-      try { localStorage.setItem('bp_pending_link', JSON.stringify({link_id: lr.link_id, amount: amt})); } catch(e2){}
-      window.open(lr.short_url, '_blank');
-      toast('Complete the payment in the new tab — balance credits automatically');
-      showView('wallet');
-      return;
-    }
-    var rzp = new Razorpay({
-      key: r.key_id, order_id: r.order_id, amount: Math.round(amt * 100), currency: 'INR',
-      name: 'BoostPanel', description: 'Wallet top-up ₹' + amt,
-      prefill: { name: (authUser.user_metadata && authUser.user_metadata.name) || '', email: authUser.email || '', contact: mob },
-      method: { upi: true },
-      theme: { color: '#ec2c7a' },
-      handler: async function(resp){
-        try {
-          var v = await apiFn('razorpay-verify', {razorpay_order_id: resp.razorpay_order_id, razorpay_payment_id: resp.razorpay_payment_id, razorpay_signature: resp.razorpay_signature});
-          if (v && v.ok){ await refreshProfile(); await refreshTxns(); toast(money(amt) + ' added to wallet'); showView('wallet'); }
-          else toast((v && v.error) || 'Payment could not be verified');
-        } catch(e){ toast(e.message || 'Payment verification failed'); }
-      },
-      modal: { ondismiss: function(){ toast('Payment cancelled'); } }
-    });
-    rzp.open();
-  } catch(e){ toast(e.message || 'Could not start payment'); }
-  finally { if (btn){ btn.textContent = 'Add Money to Wallet'; btn.disabled = false; } }
+  window.__payMob = mob;
+  showPayStep(amt);
 }
+async function payWithApp(app){
+  if (!payAmt || payAmt < 10){ resetPayStep(); toast('Enter an amount first'); return; }
+  if (!authUser){ toast('Please login first to add funds'); showView('auth'); return; }
+  await openRazorpayCheckout(payAmt, window.__payMob || getSavedMobile(), {flows: ['intent'], apps: [app]});
+}
+async function payWithVpa(){
+  var vpaEl = $('payVpa');
+  var vpa = vpaEl ? vpaEl.value.trim().toLowerCase() : '';
+  if (!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(vpa)){ toast('Enter a valid UPI ID (e.g. name@okhdfc)'); if (vpaEl) vpaEl.focus(); return; }
+  try { localStorage.setItem('bp_vpa', vpa); } catch(e){}
+  if (!payAmt || payAmt < 10){ resetPayStep(); toast('Enter an amount first'); return; }
+  if (!authUser){ toast('Please login first to add funds'); showView('auth'); return; }
+  /* checkout.js has no VPA-prefill parameter, so the ID is saved above and the
+     UPI checkout opens with collect+intent — the user confirms the same ID
+     inside Razorpay. NPCI is phasing out typed-VPA collect (Feb 2026), so
+     intent/QR are the durable flows. */
+  await openRazorpayCheckout(payAmt, window.__payMob || getSavedMobile(), {flows: ['collect', 'intent'], apps: ['google_pay', 'phonepe', 'paytm', 'bhim']});
+}
+async function showPayQr(){
+  if (!payAmt || payAmt < 10){ resetPayStep(); toast('Enter an amount first'); return; }
+  if (!authUser){ toast('Please login first to add funds'); showView('auth'); return; }
+  var box = $('payQrBox');
+  if (box && box.style.display !== 'none'){ box.style.display = 'none'; return; }
+  try {
+    var lr = await apiFn('razorpay-create-link', {amount: payAmt, return_url: location.href.split('#')[0]});
+    if (!lr || !lr.ok || !lr.short_url) throw new Error((lr && lr.error) || 'Payment link could not be created');
+    try { localStorage.setItem('bp_pending_link', JSON.stringify({link_id: lr.link_id, amount: payAmt})); } catch(e2){}
+    var img = $('payQrImg');
+    if (img) img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=' + encodeURIComponent(lr.short_url);
+    var amtEl = $('payQrAmt'); if (amtEl) amtEl.textContent = money(payAmt);
+    var lk = $('payQrLink'); if (lk) lk.href = lr.short_url;
+    if (box) box.style.display = '';
+  } catch(e){ toast(e.message || 'QR could not be created'); }
+}
+
 
 
 /* ==================== HELPERS ==================== */
@@ -2120,7 +2249,7 @@ function showView(name){
   if (name === 'auth' && authUser){ toast('You are already logged in'); name = 'home'; }
   if (name === 'orders' && authUser) loadMyOrders();
   if (name === 'wallet' && authUser){ refreshProfile(); refreshTxns(); }
-  if (name === 'addfund') syncFundMobileField();
+  if (name === 'addfund'){ syncFundMobileField(); resetPayStep(); }
   if (name === 'support' && authUser) renderTickets();
   var views = document.querySelectorAll('.view');
   for (var i=0;i<views.length;i++) views[i].classList.remove('active');
@@ -2852,6 +2981,12 @@ $('amtChips').querySelectorAll('.chip').forEach(function(ch){
 });
 $('amtInput').addEventListener('input', function(){ $('amtChips').querySelectorAll('.chip').forEach(function(c){ c.classList.toggle('on', c.getAttribute('data-amt')===$('amtInput').value); }); });
 $('addFundBtn').addEventListener('click', startTopup);
+document.querySelectorAll('#payApps .pay-app').forEach(function(b){ b.addEventListener('click', function(){ payWithApp(b.getAttribute('data-app')); }); });
+$('payVpaBtn').addEventListener('click', payWithVpa);
+$('payQrBtn').addEventListener('click', showPayQr);
+$('payChangeAmt').addEventListener('click', resetPayStep);
+$('amtInput').addEventListener('input', resetPayStep);
+$('amtChips').addEventListener('click', resetPayStep);
 
 /* ==================== SUPPORT FORM ==================== */
 $('supportForm').addEventListener('submit', async function(e){
