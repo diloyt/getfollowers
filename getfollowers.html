@@ -1755,8 +1755,8 @@ function restoreSession(){
 /* profiles has NO phone column (schema.sql), so the mobile is stored in
    Supabase Auth user_metadata at signup and read back from the session.
    The razorpay-create-link Edge Function already sends
-   user_metadata.phone as customer.contact, so both Checkout and the
-   payment-link fallback get it. */
+   user_metadata.phone as customer.contact, so the hosted payment
+   page (primary) and the Checkout fallback both get it pre-filled. */
 function normMobile(v){
   var d = String(v || '').replace(/\D/g, '');
   if (d.length === 12 && d.indexOf('91') === 0) d = d.slice(2);
@@ -2051,17 +2051,32 @@ async function startTopup(){
   var btn = $('addFundBtn');
   if (btn){ btn.textContent = 'Creating payment…'; btn.disabled = true; }
   try {
-    var r = await apiFn('razorpay-create-order', {amount: amt});
-    if (!r || !r.ok || !r.order_id) throw new Error((r && r.error) || 'Razorpay order could not be created');
-    try { await loadRazorpayScript(); } catch(e){
-      var lr = await apiFn('razorpay-create-link', {amount: amt, return_url: location.href.split('#')[0]});
-      if (!lr || !lr.ok || !lr.short_url) throw new Error((lr && lr.error) || 'Payment link could not be created');
+    /* PRIMARY: Razorpay hosted payment page (Payment Link). Opens
+       Razorpay's own FULL payment page (rzp.io) in a NEW TAB —
+       your business name on top, UPI / QR / cards all live there.
+       This is NOT the checkout.js bottom-sheet modal, and it works
+       from any hosting (no registered-website check like
+       Checkout/UPI intent).
+       The Edge Function pre-fills customer.contact from the saved
+       mobile (user_metadata.phone) and customer.email from the
+       account. On return Razorpay redirects to return_url and
+       verifyPendingLink() (run on boot) verifies + credits via
+       razorpay-verify-link. */
+    var linkErr = null, lr = null;
+    try {
+      lr = await apiFn('razorpay-create-link', {amount: amt, return_url: location.href.split('#')[0], contact: mob, email: authUser.email || ''});
+      if (!lr || !lr.ok || !lr.short_url) linkErr = (lr && lr.error) || 'Payment link could not be created';
+    } catch(le){ linkErr = (le && le.message) || 'Payment link could not be created'; }
+    if (lr && lr.ok && lr.short_url){
       try { localStorage.setItem('bp_pending_link', JSON.stringify({link_id: lr.link_id, amount: amt})); } catch(e2){}
-      window.open(lr.short_url, '_blank');
-      toast('Complete the payment in the new tab — balance credits automatically');
-      showView('wallet');
+      window.open(lr.short_url, '_blank'); /* Razorpay hosted payment page opens in a new tab (business name on top) */
       return;
     }
+    /* FALLBACK ONLY: if the payment link could not be created, use the
+       standard checkout.js modal instead of failing outright. */
+    var r = await apiFn('razorpay-create-order', {amount: amt});
+    if (!r || !r.ok || !r.order_id) throw new Error((r && r.error) || linkErr || 'Razorpay order could not be created');
+    await loadRazorpayScript();
     var rzp = new Razorpay({
       key: r.key_id, order_id: r.order_id, amount: Math.round(amt * 100), currency: 'INR',
       name: 'BoostPanel', description: 'Wallet top-up ₹' + amt,
