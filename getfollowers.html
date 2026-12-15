@@ -1389,7 +1389,7 @@ body.has-cart{padding-bottom:calc(var(--bottom-nav-h) + max(env(safe-area-inset-
       <div class="sub2" data-i18n="walSub2">Use wallet balance at checkout for instant orders.</div>
     </div>
     <button class="btn-grad wal-add-btn" data-nav="addfund">+ Add Fund</button>
-    <div class="wal-min-note">Min ₹10 · Instant credit</div>
+    <div class="wal-min-note">Min ₹2 · Instant credit</div>
     <div class="sec-head"><div><h2>Quick Top-up</h2><p>Tap an amount to add funds</p></div></div>
     <div class="chips wal-amt-chips" id="walAmtChips">
       <button class="chip" data-amt="10">₹10</button>
@@ -1416,16 +1416,16 @@ body.has-cart{padding-bottom:calc(var(--bottom-nav-h) + max(env(safe-area-inset-
         <button class="chip" data-amt="500">₹500</button>
         <button class="chip" data-amt="1000">₹1,000</button>
       </div>
-      <div class="amt-wrap"><span class="rs-sign">₹</span><input type="number" id="amtInput" value="100" min="10" inputmode="numeric" aria-label="Custom amount"></div>
+      <div class="amt-wrap"><span class="rs-sign">₹</span><input type="number" id="amtInput" value="100" min="2" inputmode="numeric" aria-label="Custom amount"></div>
     </div>
-    <div class="field" id="fundMobileField" style="display:none"><label for="fundMobile">Mobile Number</label><input id="fundMobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="98765 43210" maxlength="10"></div>
+    <div class="field" id="fundMobileField" style="display:none"><label for="fundMobile">Mobile Number *</label><input id="fundMobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="98765 43210" maxlength="10" required></div>
     <div class="field"><label data-i18n="payLbl">Payment Method</label>
       <div class="pay-opts">
         <label class="pay-opt"><span class="pay-ic upi">UPI</span><span><b>UPI</b><span>Pay via any UPI app</span></span><input type="radio" name="paym" value="upi" checked><span class="pay-check">✓</span></label>
       </div>
     </div>
     <button class="btn-grad" id="addFundBtn">Add Money to Wallet</button>
-    <p class="secure-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>Secure · Min ₹10 · Instant credit</p>
+    <p class="secure-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"/></svg>Secure · Min ₹2 · Instant credit</p>
   </div>
 </section>
 
@@ -1435,7 +1435,7 @@ body.has-cart{padding-bottom:calc(var(--bottom-nav-h) + max(env(safe-area-inset-
     <div class="page-head"><button class="back" data-nav="home" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button><div><h1 data-i18n="navHow">How to Buy</h1><p>From zero to growing in four easy steps.</p></div></div>
     <div class="prose">
       <h3>Step 1 — Add funds or pay directly</h3>
-      <p>Open <b>Wallet → Add Fund</b> and top up any amount from ₹10, or simply pay at checkout. Only UPI is supported.</p>
+      <p>Open <b>Wallet → Add Fund</b> and top up any amount from ₹2, or simply pay at checkout. Only UPI is supported.</p>
       <h3>Step 2 — Choose your service</h3>
       <p>On the Home page, tap <b>Plans</b> next to any platform — Instagram, YouTube, Facebook, Twitter, TikTok, WhatsApp Channel or Telegram — <b>Services</b> in the bottom bar also opens this same Home platform list. Every pack page shows fixed quantity packs: 250, 500, 1K, 2K, 5K, 10K, 20K, 50K and 100K.</p>
       <h3>Step 3 — Add to cart &amp; checkout</h3>
@@ -1754,9 +1754,11 @@ function restoreSession(){
 /* ---------- Mobile number (signup) -> Razorpay prefill ---------- */
 /* profiles has NO phone column (schema.sql), so the mobile is stored in
    Supabase Auth user_metadata at signup and read back from the session.
-   The razorpay-create-link Edge Function already sends
-   user_metadata.phone as customer.contact, so the hosted payment
-   page (primary) and the Checkout fallback both get it pre-filled. */
+   The razorpay-create-link Edge Function sends user_metadata.phone as
+   customer.contact — and, after its redeploy, falls back to the contact /
+   email sent in the request body when metadata has no phone. So the
+   hosted payment page (primary) and the Checkout fallback both get it
+   pre-filled and Razorpay must not ask for the mobile again. */
 function normMobile(v){
   var d = String(v || '').replace(/\D/g, '');
   if (d.length === 12 && d.indexOf('91') === 0) d = d.slice(2);
@@ -1773,9 +1775,20 @@ function getSavedMobile(){
   return validMobile(m) ? normMobile(m) : '';
 }
 async function saveMobileToAccount(mob){
-  /* PUT /auth/v1/user updates the caller's own user_metadata (GoTrue). */
+  /* PUT /auth/v1/user updates the caller's own user_metadata (GoTrue).
+     Retries once after a token refresh on 401 — without this a stale
+     token silently dropped the save and the next top-up asked for the
+     mobile again (the Razorpay link then went out with empty contact). */
+  var put = async function(){
+    return await fetch(SUPA_URL + '/auth/v1/user', {method:'PUT', headers: supaHeaders(authToken), body: JSON.stringify({data: {phone: mob}})});
+  };
   try {
-    var r = await fetch(SUPA_URL + '/auth/v1/user', {method:'PUT', headers: supaHeaders(authToken), body: JSON.stringify({data: {phone: mob}})});
+    var r = await put();
+    if (r.status === 401 && authRefreshToken){
+      var rr = await fetch(SUPA_URL + '/auth/v1/token?grant_type=refresh_token', {method:'POST', headers: supaHeaders(null), body: JSON.stringify({refresh_token: authRefreshToken})});
+      var rj = await rr.json().catch(function(){ return {}; });
+      if (rr.ok && rj.access_token){ saveSession(rj); r = await put(); }
+    }
     var j = await r.json().catch(function(){ return {}; });
     if (r.ok && j && j.id){
       authUser = j;
@@ -2032,7 +2045,7 @@ function syncFundMobileField(){
 }
 async function startTopup(){
   var amt = parseFloat($('amtInput').value);
-  if (!amt || amt < 10){ toast('Minimum add amount is ₹10'); return; }
+  if (!amt || amt < 2){ toast('Minimum add amount is ₹2'); return; }
   if (!authUser){ toast('Please login first to add funds'); showView('auth'); return; }
   /* Mobile for Razorpay prefill: saved at signup; old accounts without one
      are asked once here and it is saved to the account (never asked again). */
@@ -2046,7 +2059,12 @@ async function startTopup(){
       toast('Please enter your 10-digit mobile number');
       return;
     }
+    /* MANDATORY mobile gate: no saved mobile = no payment link until a
+       valid 10-digit mobile is entered AND saved to the account. The
+       field is shown when the Add Fund view opens (syncFundMobileField)
+       and again here, so the button can never skip past it. */
     await saveMobileToAccount(mob);
+    mob = getSavedMobile() || mob; /* use the freshly saved, normalised value */
   }
   var btn = $('addFundBtn');
   if (btn){ btn.textContent = 'Creating payment…'; btn.disabled = true; }
@@ -2058,10 +2076,11 @@ async function startTopup(){
        from any hosting (no registered-website check like
        Checkout/UPI intent).
        The Edge Function pre-fills customer.contact from the saved
-       mobile (user_metadata.phone) and customer.email from the
-       account. On return Razorpay redirects to return_url and
-       verifyPendingLink() (run on boot) verifies + credits via
-       razorpay-verify-link. */
+       mobile (user_metadata.phone, or the contact sent in this
+       request body after the function is redeployed) and
+       customer.email from the account. On return Razorpay redirects
+       to return_url and verifyPendingLink() (run on boot) verifies +
+       credits via razorpay-verify-link. */
     var linkErr = null, lr = null;
     try {
       lr = await apiFn('razorpay-create-link', {amount: amt, return_url: location.href.split('#')[0], contact: mob, email: authUser.email || ''});
@@ -2886,7 +2905,7 @@ var chatHistory = [];
 function chatReplyFor(text){
   var t = text.toLowerCase();
   if (/(refund|money back|paisa wapas)/.test(t)) return 'If an order cannot be started or completed from our side, the undelivered amount is refunded to your BoostPanel wallet automatically. Share your Order ID here and we will check your refund status right away. Full details are in the Refund Policy page.';
-  if (/(wallet|fund|payment|pay\b|upi|add money|balance)/.test(t)) return 'You can add funds from Wallet → Add Fund (minimum ₹10) using UPI only, and the balance is applied automatically at checkout. If a top-up is not reflecting, tell us the amount and we will look into it.';
+  if (/(wallet|fund|payment|pay\b|upi|add money|balance)/.test(t)) return 'You can add funds from Wallet → Add Fund (minimum ₹2) using UPI only, and the balance is applied automatically at checkout. If a top-up is not reflecting, tell us the amount and we will look into it.';
   if (/(price|rate|cost|charge|offer|discount|plan)/.test(t)) return 'Current rates: Instagram Followers from ₹32.96 per 1,000, Likes from ₹3.67 per 1,000, Views from ₹0.08 per 1,000. Tap any service to see its exact price per 1,000 — the price shown is what you pay.';
   if (/(password|safe|safety|ban|private)/.test(t)) return 'We never ask for your password — we only need your public username or post link. Keep your profile public during delivery and avoid changing your username mid-order, and everything runs smoothly.';
   if (/(human|agent|call|phone|whatsapp|telegram|email)/.test(t)) return 'You can also reach us on WhatsApp (7739287877) or Telegram — both are listed at the top of this Support page — or use the message form just below this chat. We reply within a few hours, 9 AM – 11 PM IST.';
