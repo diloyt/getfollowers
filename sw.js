@@ -1,6 +1,8 @@
-/* BoostPanel service worker — cache-first for the site's own pages and assets.
+/* BoostPanel service worker.
+   HTML pages are NETWORK-FIRST so a new deploy shows immediately and never
+   gets stuck in the phone cache. Images/icons stay cache-first.
    Cache version: bump CACHE when shipping a new build so old files are dropped. */
-var CACHE = 'boostpanel-v1';
+var CACHE = 'boostpanel-v2';
 var PRECACHE = [
   'getfollowers.html',
   'manifest.json',
@@ -41,6 +43,22 @@ self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
   var u = new URL(e.request.url);
   if (u.origin !== self.location.origin) return; /* only our own files */
+  var isPage = e.request.mode === 'navigate' ||
+    (e.request.headers.get('accept') || '').indexOf('text/html') !== -1;
+  if (isPage) {
+    /* network-first for pages: fresh file from server, cache only as fallback */
+    e.respondWith(
+      fetch(e.request).then(function (res) {
+        if (res && res.status === 200) {
+          var cp = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(e.request, cp); });
+        }
+        return res;
+      }).catch(function () { return caches.match(e.request, { ignoreSearch: true }); })
+    );
+    return;
+  }
+  /* cache-first for assets */
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
       var net = fetch(e.request).then(function (res) {
@@ -50,7 +68,7 @@ self.addEventListener('fetch', function (e) {
         }
         return res;
       }).catch(function () { return hit; });
-      return hit || net; /* cache first, refresh from network in background */
+      return hit || net;
     })
   );
 });
