@@ -230,6 +230,14 @@ a{color:#d61c8f}
 .pwa-bar .pb-go{flex:none;background:linear-gradient(92deg,#f43f8e,#d61c8f 45%,#8b2fd6);color:#fff;border:0;border-radius:11px;font-weight:800;font-size:13px;padding:10px 14px;cursor:pointer;min-height:40px}
 .pwa-bar .pb-x{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:#fff0f7;color:#d61c8f;font-size:15px;font-weight:800;cursor:pointer;line-height:1}
 
+
+/* ===== Fix round 3 (2026-12-16): stat squares + banner clearance ===== */
+.grid-stats .stat{aspect-ratio:1/1;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:12px 6px}
+.grid-stats .stat .si{width:44px;height:44px}
+.grid-stats .stat .v{font-size:clamp(18px,5vw,24px)}
+.grid-stats .stat .l{font-size:12px}
+body.pwa-pad{padding-bottom:120px}
+
 </style>
 </head>
 <body>
@@ -761,9 +769,9 @@ async function saveSettings(){
     if(m==='prompt'){txt.textContent='Fast, full-screen, one tap — install the BoostPanel app.';go.textContent='Install';}
     else if(isIOS()){txt.textContent='Install BoostPanel: tap Share, then "Add to Home Screen".';go.textContent='Got it';}
     else{txt.textContent='Install BoostPanel: tap your browser menu, then "Install app" / "Add to Home screen".';go.textContent='Got it';}
-    bar.classList.add('show');
+    bar.classList.add('show');document.body.classList.add('pwa-pad');document.body.style.paddingBottom=(bar.offsetHeight+24)+'px';
   }
-  function hide(remember){if(bar)bar.classList.remove('show');if(remember){try{localStorage.setItem(KEY,String(Date.now()));}catch(e){}}}
+  function hide(remember){if(bar)bar.classList.remove('show');document.body.classList.remove('pwa-pad');document.body.style.paddingBottom='';if(remember){try{localStorage.setItem(KEY,String(Date.now()));}catch(e){}}}
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;show('prompt');});
   window.addEventListener('appinstalled',function(){deferred=null;hide(false);});
   setTimeout(function(){if(!deferred)show('how');},2500);
