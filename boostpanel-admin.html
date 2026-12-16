@@ -10,6 +10,9 @@
 <meta name="description" content="BoostPanel admin dashboard — manage orders, users, funds, tickets and services.">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -244,7 +247,7 @@ body.pwa-pad{padding-bottom:120px}
 <!-- ============ PIN SCREEN ============ -->
 <div id="pinScreen" class="auth-wrap">
   <div class="auth-card">
-    <img class="logo" src="boostpanel-logo.png" alt="BoostPanel">
+    <img class="logo" src="boostpanel-logo.png" alt="BoostPanel" width="64" height="64">
     <h1>BoostPanel <span class="grad">Admin</span></h1>
     <p>Continue karne ke liye 6-digit security PIN daalo.</p>
     <div id="pinErr" class="err hidden"></div>
@@ -265,7 +268,7 @@ body.pwa-pad{padding-bottom:120px}
 <!-- ============ LOGIN SCREEN ============ -->
 <div id="loginScreen" class="auth-wrap hidden">
   <div class="auth-card">
-    <img class="logo" src="boostpanel-logo.png" alt="BoostPanel">
+    <img class="logo" src="boostpanel-logo.png" alt="BoostPanel" width="64" height="64">
     <h1>Admin <span class="grad">Login</span></h1>
     <p>Apna admin account se login karo.</p>
     <div id="loginErr" class="err hidden"></div>
@@ -286,7 +289,7 @@ body.pwa-pad{padding-bottom:120px}
 <div id="app" class="hidden">
   <aside class="sidebar">
     <div class="brand">
-      <img src="boostpanel-logo.png" alt="BoostPanel">
+      <img src="boostpanel-logo.png" alt="BoostPanel" width="42" height="42">
       <div><b>BoostPanel</b><span>ADMIN PANEL</span></div>
     </div>
     <nav class="nav" id="sideNav"></nav>
@@ -302,7 +305,7 @@ body.pwa-pad{padding-bottom:120px}
 
   <div class="main">
     <div class="topbar">
-      <img src="boostpanel-logo.png" alt="BoostPanel">
+      <img src="boostpanel-logo.png" alt="BoostPanel" width="36" height="36">
       <b>BoostPanel <span class="grad">Admin</span></b>
       <div class="sp"></div>
       <button class="btn btn-ghost btn-sm pwa-install-btn" type="button">Install App</button>
@@ -745,7 +748,7 @@ async function saveSettings(){
 </script>
 
 <div class="pwa-bar" id="pwaBar" role="dialog" aria-label="Install BoostPanel app">
-  <span class="pb-ic"><img src="boostpanel-logo.png" alt="BoostPanel"></span>
+  <span class="pb-ic"><img src="boostpanel-logo.png" alt="BoostPanel" width="40" height="40"></span>
   <span class="pb-tx"><b>Install BoostPanel app</b><span id="pwaBarTxt">Fast, full-screen, one tap — install the BoostPanel app.</span></span>
   <button class="pb-go" id="pwaBarGo" type="button">Install</button>
   <button class="pb-x" id="pwaBarX" type="button" aria-label="Dismiss">&times;</button>
