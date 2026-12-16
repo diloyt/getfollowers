@@ -451,6 +451,176 @@ body.pwa-pad{padding-bottom:120px}
   .cta-b{padding:24px 10px}
 }
 
+
+/* ===== Fix round 4 (2026-12-16): compact squares + full visual audit =====
+   More services: 3 square tiles per row on phones (last row centred),
+   4 across on tablet, 8 across on wide desktop. Service/step squares are
+   compact instead of oversized empty blocks. Pricing table fits the phone
+   width with no cut-off columns. CSS only — no content changed. */
+.chip{display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;column-gap:.28em;min-height:44px}
+.stat{background:radial-gradient(circle at 88% 8%,rgba(214,28,143,.15),transparent 36%),linear-gradient(180deg,#fff,#fff7fb);box-shadow:inset 0 3px 0 #f43f8e,var(--sh)}
+.stat .num{font-size:clamp(15px,4.2vw,42px)}
+.stat .lb{font-size:clamp(10px,2.8vw,16px);min-height:2.6em;display:flex;align-items:center;justify-content:center;line-height:1.3}
+.about{background:linear-gradient(180deg,#fff,#fffafd)}
+.about p{font-size:15.5px;line-height:1.68;color:#4b435c;margin-bottom:16px}
+@media(min-width:761px){.about{columns:2;column-gap:38px}.about p{break-inside:avoid}}
+/* service cards — 2 compact squares per row on phones */
+.svc-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+.svc{display:grid;grid-template-rows:1fr auto auto auto auto;padding:10px 8px}
+.svc h3{font-size:clamp(11.5px,3.4vw,20px);line-height:1.22;-webkit-line-clamp:4;align-self:center;margin-bottom:5px}
+.svc .tag{font-size:clamp(10px,2.7vw,14px);line-height:1.3;margin-bottom:4px}
+.svc .pr{font-size:clamp(21px,6vw,38px);line-height:1.1}
+.svc .pr small{font-size:.45em}
+.svc .btn{margin-top:7px;padding:10px 6px;font-size:clamp(12px,3.4vw,16px)}
+.svc::after{font-size:clamp(9.5px,2.6vw,13px);margin-top:5px}
+.svc.open{display:flex}
+@media(min-width:761px){.svc-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px}}
+@media(min-width:1200px){.svc-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+/* pick / why / steps — aligned rows inside the squares, fluid scale */
+.ch{display:grid;grid-template-rows:auto auto 1fr auto;align-items:center}
+.ch .ic{width:clamp(32px,8vw,88px);height:clamp(32px,8vw,88px);justify-self:center}
+.ch .ic svg{width:55%;height:55%}
+.ch h3{font-size:clamp(11px,3vw,30px)}
+.ch .pr{font-size:clamp(13px,4vw,44px)!important}
+.ch::after{font-size:clamp(10px,1.8vw,18px);align-self:end}
+.ch.open{display:flex}.ch.open .ic{width:48px;height:48px}.ch.open h3{font-size:17px}.ch.open .pr{font-size:24px!important}
+.wh{display:grid;grid-template-rows:auto 1fr auto;align-items:center}
+.wh .ic{width:clamp(32px,8vw,88px);height:clamp(32px,8vw,88px);justify-self:center}
+.wh .ic svg{width:55%;height:55%}
+.wh h3{font-size:clamp(10.5px,2.9vw,29px);align-self:center}
+.wh::after{font-size:clamp(10px,1.8vw,18px)}
+.wh.open{display:flex}.wh.open .ic{width:48px;height:48px}.wh.open h3{font-size:17px}
+.steps{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px}
+.steps:before{display:none}
+.st{display:grid;grid-template-rows:auto 1fr auto;align-items:center;padding:8px 3px}
+.st .n{width:clamp(26px,7vw,92px);height:clamp(26px,7vw,92px);font-size:clamp(13px,3.8vw,38px);margin:0 auto 4px}
+.st h3{font-size:clamp(9.5px,2.6vw,30px);line-height:1.18;align-self:center}
+.st::after{font-size:clamp(8px,1.6vw,18px)}
+.st.open{display:flex}.st.open .n{width:44px;height:44px;font-size:19px}.st.open h3{font-size:16.5px}
+/* More services — perfect square link tiles, last row centred */
+.rel{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.rc{flex:0 0 calc((100% - 16px)/3);aspect-ratio:1/1;display:grid;grid-template-rows:auto 1fr auto;align-items:center;padding:8px 4px;min-width:0}
+.rc .ic{width:clamp(30px,9vw,44px);height:clamp(30px,9vw,44px);margin:0 auto 4px;border-radius:24%}
+.rc .ic span{font-size:clamp(15px,4.4vw,22px)!important}
+.rc b{font-size:clamp(11px,3.1vw,16px);line-height:1.2;align-self:center;overflow-wrap:break-word}
+.rc>span{font-size:clamp(9.5px,2.7vw,13px);line-height:1.25}
+@media(min-width:761px){
+  .rel{gap:10px}
+  .rc{flex-basis:calc((100% - 30px)/4);padding:14px 8px}
+  .rc .ic{width:clamp(48px,7vw,72px);height:clamp(48px,7vw,72px);margin-bottom:8px}
+  .rc .ic span{font-size:clamp(22px,3.2vw,32px)!important}
+  .rc b{font-size:clamp(15px,2.2vw,20px)}
+  .rc>span{font-size:clamp(12px,1.6vw,15px)}
+}
+@media(min-width:1200px){
+  .rc{flex-basis:calc((100% - 70px)/8);padding:10px 5px}
+  .rc .ic{width:clamp(48px,4.4vw,62px);height:clamp(48px,4.4vw,62px);margin-bottom:6px}
+  .rc b{font-size:clamp(13.5px,1.35vw,18px)}
+  .rc>span{font-size:clamp(10.5px,1.05vw,14px)}
+}
+/* pricing table — every column visible on phones, nothing cut off */
+@media(max-width:760px){
+  .tw{overflow:hidden}
+  table.pt{min-width:0;table-layout:fixed}
+  .pt th,.pt td{padding:9px 5px;font-size:11px;line-height:1.3;vertical-align:middle;overflow-wrap:break-word}
+  .pt td b{font-size:11.5px}
+  .pt th:nth-child(1),.pt td:nth-child(1){width:31%}
+  .pt th:nth-child(2),.pt td:nth-child(2){width:12%}
+  .pt th:nth-child(3),.pt td:nth-child(3){width:10%}
+  .pt th:nth-child(4),.pt td:nth-child(4){width:17%}
+  .pt th:nth-child(5),.pt td:nth-child(5){width:15%}
+  .pt th:nth-child(6),.pt td:nth-child(6){width:15%}
+  .pt td:nth-child(4){white-space:nowrap;font-size:10.5px;letter-spacing:-.2px}
+  .pt td .btn{display:block;width:100%;padding:7px 2px!important;font-size:11px;border-radius:9px;white-space:nowrap;text-align:center}
+}
+@media(max-width:360px){.pt th,.pt td{padding:8px 4px;font-size:10.5px}.pt td b{font-size:11px}.pt td .btn{font-size:10.5px}}
+/* comparison + example tables — readable contrast, aligned numbers */
+.cmp{table-layout:fixed}
+.cmp th:first-child{width:36%}.cmp th:nth-child(2){width:32%}.cmp th:nth-child(3){width:32%}
+.cmp td.n{color:#6f6a7d}
+.cmp th,.cmp td{vertical-align:middle}
+.ex-t td:last-child,.ex-t th:last-child{text-align:right}
+@media(max-width:760px){
+  .cmp th,.cmp td{padding:11px 9px;font-size:13.5px;line-height:1.4}
+  .ex-t th,.ex-t td{padding:11px 9px;font-size:13.5px}
+}
+/* checklist — wrapped lines align under the text, not under the tick */
+.ck li{position:relative;padding:13px 12px 13px 46px;line-height:1.5}
+.ck li span.tick{position:absolute;left:11px;top:12px;margin:0}
+/* footer links — neat grid instead of a ragged inline wrap */
+footer p:nth-of-type(2){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 16px}
+footer p:nth-of-type(2) a{margin:0}
+@media(min-width:761px){footer p:nth-of-type(2){grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* finishing touches */
+.qa{line-height:1.35}
+.cta-b .btn{max-width:100%;white-space:normal;line-height:1.3}
+a:focus-visible,button:focus-visible,.svc:focus-visible,.ch:focus-visible,.wh:focus-visible,.st:focus-visible{outline:3px solid rgba(214,28,143,.45);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* small-phone heading fit: no clamped step/why titles at 320px */
+.ch h3{line-height:1.25}.wh h3{line-height:1.3}.st h3{line-height:1.22}
+@media(max-width:360px){
+  .st{padding:5px 2px}
+  .st .n{width:21px;height:21px;font-size:11px;margin-bottom:2px}
+  .st h3{font-size:8.7px;line-height:1.12;-webkit-line-clamp:3}
+  .st::after{font-size:7.5px;margin-top:1px}
+  .wh{padding:6px 3px}
+  .wh .ic{width:28px;height:28px;margin-bottom:2px}
+  .wh h3{font-size:10px;line-height:1.2;-webkit-line-clamp:3}
+  .wh::after{font-size:9px;margin-top:1px}
+}
+
+/* 320px fit: nav one row, chips/stats/service text never clipped */
+.stat .num{font-size:clamp(13px,4.2vw,42px);letter-spacing:-.3px}
+@media(max-width:360px){
+  .nav{gap:4px;flex-wrap:nowrap}
+  .nav a,.dropbtn{padding:6px 5px;font-size:11.5px}
+  .nav a.cta,.nav .pwa-install-btn{padding:7px 8px;font-size:11.5px}
+  .chip{padding:8px 2px;font-size:10.5px}
+  .chip b{white-space:nowrap}
+  .svc{padding:7px 6px}
+  .svc h3{font-size:11px;line-height:1.15;margin-bottom:2px}
+  .svc .tag{font-size:9.5px;margin-bottom:2px}
+  .svc .pr{font-size:19px}
+  .svc .btn{margin-top:5px;padding:8px 4px;font-size:11.5px}
+  .svc::after{font-size:8.5px;margin-top:3px}
+}
+
+/* desktop polish: balanced table columns + content scaled to the squares */
+@media(min-width:761px){
+  table.pt{table-layout:fixed}
+  .pt th:nth-child(1),.pt td:nth-child(1){width:38%}
+  .pt th:nth-child(2),.pt td:nth-child(2){width:12%}
+  .pt th:nth-child(3),.pt td:nth-child(3){width:10%}
+  .pt th:nth-child(4),.pt td:nth-child(4){width:14%}
+  .pt th:nth-child(5),.pt td:nth-child(5){width:16%}
+  .pt th:nth-child(6),.pt td:nth-child(6){width:10%}
+  .ex-t{table-layout:fixed}
+  .ex-t th:nth-child(1),.ex-t td:nth-child(1){width:38%}
+  .ex-t th:nth-child(2),.ex-t td:nth-child(2){width:42%}
+  .ex-t th:nth-child(3),.ex-t td:nth-child(3){width:20%}
+}
+@media(min-width:1200px){
+  .stat .num{font-size:56px}.stat .lb{font-size:20px}
+  .svc h3{font-size:24px}.svc .tag{font-size:16px}.svc .pr{font-size:52px}
+  .svc .btn{padding:16px 10px;font-size:18px}.svc::after{font-size:15px}
+  .ch .ic,.wh .ic{width:104px;height:104px}
+  .ch h3{font-size:34px}.ch .pr{font-size:54px!important}.ch::after,.wh::after{font-size:20px}
+  .wh h3{font-size:34px}
+  .st .n{width:112px;height:112px;font-size:46px}.st h3{font-size:34px}.st::after{font-size:20px}
+  .ck{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+  .qi{margin-bottom:0}
+  .cta-b{padding:40px 24px}
+}
+
+@media(min-width:761px) and (max-width:1199px){
+  .pt th,.pt td{padding:13px 10px}
+  .pt td .btn{padding:8px 10px!important;white-space:nowrap}
+}
+.svc h3{line-height:1.28}.st h3{line-height:1.28}
+@media(max-width:360px){.svc h3{line-height:1.15}.st h3{line-height:1.12}}
+
 </style>
 </head>
 <body>
