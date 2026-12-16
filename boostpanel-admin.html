@@ -245,6 +245,29 @@ body.pwa-pad{padding-bottom:120px}
 /* r9 banner tap target + desktop cap (2026-12-16) */
 .pwa-bar .pb-x{width:40px;height:40px}
 @media(min-width:1024px){.pwa-bar{max-width:760px;margin-inline:auto}}
+
+/* r12 PIN-screen fit (2026-12-16): real-Poppins audit at 320px found the
+   install banner 157px tall covering the lock note, and the mini note
+   rendering at body size (.auth-card p beat .mini). Compact banner +
+   auth card on small phones; note back to its intended size. CSS only. */
+.auth-card p.mini{font-size:12.5px}
+@media(max-width:480px){
+  .auth-card p{font-size:14px}
+  .auth-card p.mini{font-size:12.5px}
+}
+@media(max-width:360px){
+  .pwa-bar{gap:8px;padding:10px}
+  .pwa-bar .pb-ic{width:32px;height:32px}
+  .pwa-bar .pb-tx b{font-size:12.5px}
+  .pwa-bar .pb-tx span{font-size:11px;line-height:1.3}
+  .pwa-bar .pb-go{padding:9px 10px;font-size:12.5px}
+  .auth-card{padding:22px 16px 18px}
+  .auth-card .logo{width:52px;height:52px;margin-bottom:10px}
+  .auth-card h1{font-size:24px}
+  .auth-card p{margin-bottom:14px}
+  .pin-row{margin-bottom:14px}
+  .pin-row input{height:48px}
+}
 </style>
 </head>
 <body>
