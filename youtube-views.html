@@ -673,6 +673,36 @@ a:focus-visible,button:focus-visible,.svc:focus-visible,.ch:focus-visible,.wh:fo
   footer p:nth-of-type(2) a{display:block;padding-block:10px}
   .pwa-bar .pb-x{width:40px;height:40px}
 }
+
+/* r9 tiny-text floor + pick-card fit + banner polish (2026-12-16) */
+.svc .pr small{font-size:max(11px,.45em)}
+.ch .pr small{font-size:max(11px,.62em)}
+.pwa-bar .pb-x{width:40px;height:40px}
+@media(max-width:760px){
+  .stat .lb{font-size:clamp(11px,2.8vw,16px)}
+  .svc .tag{font-size:clamp(11px,2.7vw,14px)}
+  .rc>span{font-size:clamp(11px,2.7vw,13px)}
+  .wh h3{font-size:clamp(11px,2.9vw,29px)}
+  .wh p,.st p{font-size:clamp(11px,2.9vw,13px)}
+  .wh::after,.ch::after{font-size:11px}
+  .pt td small{font-size:11px}
+  .pt td:nth-child(4),.pt td:nth-child(5){font-size:11px}
+}
+@media(min-width:361px) and (max-width:760px){
+  .st::after{font-size:11px}
+}
+@media(min-width:481px){.pt th{white-space:nowrap}}
+@media(min-width:761px) and (max-width:860px){.st h3{font-size:17px}}
+@media(max-width:360px){
+  .svc .tag{font-size:11px}
+  .wh h3{font-size:11px}
+  .chip{font-size:11px}
+  .ch{padding:5px 4px;row-gap:1px}
+  .ch .ic{width:26px;height:26px}
+  .rc{padding:6px 4px}
+  .rc .ic{width:26px;height:26px;margin-bottom:2px}
+}
+@media(min-width:1024px){.pwa-bar{max-width:760px;margin-inline:auto}}
 </style>
 </head>
 <body>
