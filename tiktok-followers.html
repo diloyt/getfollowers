@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>document.documentElement.classList.add('js')</script>
-<meta name="theme-color" content="#14142b">
+<meta name="theme-color" content="#d61c8f">
+<link rel="manifest" href="manifest.json">
 <title>Buy TikTok Followers – from ₹252/1000 | BoostPanel</title>
 <meta name="description" content="Buy TikTok followers from ₹252 per 1000 on BoostPanel. Follower services with no-refill, 30-day, 365-day and lifetime refill options, plus TikTok likes and views.">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
@@ -304,13 +305,84 @@ footer a:hover{color:#7c3aed}
   .choose,.why{grid-template-columns:repeat(3,1fr);gap:18px}
 }
 
+/* ===== BoostPanel compact squares + tight spacing (2026-12-16) =====
+   Pick cards: 3 perfect squares in ONE row at EVERY width (phone too).
+   Square shows icon + pick name + price; tap expands the full detail.
+   Why cards: 3 in a row, compact. Steps: 2x2 on phones. Content untouched — CSS only. */
+.sec{padding:20px 0}
+.hero{padding:20px 10px 22px}
+.hero h1{margin:12px 0 10px}
+.hero .sub{margin-bottom:18px}
+.chips{margin-top:18px}
+.about{padding:18px 14px!important;margin-top:16px!important}
+.svc-grid{gap:10px;margin-top:16px}
+.svc{padding:14px 12px}
+.ck{margin-top:16px}
+.ck li{padding:12px 14px}
+.cta-b{padding:24px 14px;margin-top:28px}
+footer{padding:20px 0 24px}
+/* pick cards — 3 squares, one row, all widths */
+.choose{grid-template-columns:repeat(3,1fr)!important;gap:8px;margin-top:16px}
+.ch{aspect-ratio:1/1;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;overflow:hidden;min-width:0;text-align:center}
+.ch .ic{width:32px;height:32px;margin:0 0 4px;border-radius:10px}
+.ch .ic svg{width:19px;height:19px}
+.ch h3{font-size:clamp(11px,3.2vw,16px);margin:0;line-height:1.2}
+.ch .pr{font-size:clamp(13px,4.2vw,22px)!important;line-height:1.15}
+.ch .pr small{font-size:.62em}
+.ch p,.ch .who{display:none}
+.ch::after{content:"Tap for details";font-size:10px;font-weight:700;color:#d61c8f;margin-top:2px}
+.ch.open{grid-column:1/-1;aspect-ratio:auto;padding:16px;text-align:left;align-items:stretch;justify-content:flex-start;cursor:default;overflow:visible}
+.ch.open p,.ch.open .who{display:block}
+.ch.open::after{display:none}
+.ch.open .ic{margin:0 0 8px}
+.ch.open h3{font-size:17px;margin-bottom:6px}
+.ch.open .pr{font-size:24px!important}
+.ch.open p{font-size:14px}
+/* why cards — 3 in a row, compact, all widths */
+.why{grid-template-columns:repeat(3,1fr)!important;gap:8px;margin-top:16px}
+.wh{padding:12px 8px}
+.wh .ic{width:36px;height:36px;margin-bottom:8px;border-radius:10px}
+.wh .ic svg{width:20px;height:20px}
+.wh h3{font-size:clamp(11px,3.2vw,15px);margin-bottom:4px;line-height:1.25}
+.wh p{font-size:clamp(10px,2.9vw,13px);line-height:1.45}
+/* steps — 2x2 on phones, 4 across on desktop */
+.steps{gap:8px;margin-top:16px}
+.st{padding:14px 10px}
+.st .n{width:40px;height:40px;font-size:17px;margin-bottom:8px}
+.st h3{font-size:clamp(11px,3.2vw,15px)}
+.st p{font-size:clamp(10px,2.9vw,13px)}
+@media(max-width:760px){.steps{grid-template-columns:repeat(2,1fr)}.nav{flex-wrap:wrap}}
+/* related + faq tighten */
+.rel{gap:8px;margin-top:16px}
+.rc{padding:14px 8px}
+.faq{margin:16px auto 0}
+.qa{padding:13px 14px}
+/* topbar tighter on phones */
+@media(max-width:760px){
+  .nav a{padding:7px 8px;font-size:12.5px}
+  .dropbtn{padding:7px 8px;font-size:12.5px}
+}
+
+/* ===== PWA: install button + auto install banner ===== */
+.pwa-install-btn{flex:none;background:linear-gradient(92deg,#f43f8e,#d61c8f 45%,#8b2fd6);color:#fff!important;border:0;border-radius:999px;font-weight:800;font-size:12.5px;padding:8px 13px;cursor:pointer;box-shadow:0 4px 12px rgba(214,28,143,.35);white-space:nowrap;font-family:'Poppins','Plus Jakarta Sans',system-ui,sans-serif}
+.pwa-install-btn:active{transform:scale(.96)}
+.pwa-bar{position:fixed;left:5px;right:5px;bottom:12px;z-index:200;display:none;align-items:center;gap:10px;background:#fff;border:1.5px solid #f3d7e8;border-radius:16px;padding:12px;box-shadow:0 16px 36px rgba(28,18,38,.22)}
+.pwa-bar.show{display:flex}
+.pwa-bar .pb-ic{width:40px;height:40px;flex:none;border-radius:11px;overflow:hidden}
+.pwa-bar .pb-ic img{width:100%;height:100%;display:block}
+.pwa-bar .pb-tx{flex:1;min-width:0}
+.pwa-bar .pb-tx b{display:block;font-size:13.5px;line-height:1.3;color:#1c1226}
+.pwa-bar .pb-tx span{display:block;font-size:11.5px;line-height:1.35;color:#5c5468;margin-top:1px}
+.pwa-bar .pb-go{flex:none;background:linear-gradient(92deg,#f43f8e,#d61c8f 45%,#8b2fd6);color:#fff;border:0;border-radius:11px;font-weight:800;font-size:13px;padding:10px 14px;cursor:pointer;min-height:40px}
+.pwa-bar .pb-x{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:#fff0f7;color:#d61c8f;font-size:15px;font-weight:800;cursor:pointer;line-height:1}
+
 </style>
 </head>
 <body>
 <header class="topbar">
 <div class="tb-in">
 <a class="br" href="getfollowers.html"><img src="boostpanel-logo.png" alt="BoostPanel logo">BoostPanel</a>
-<nav class="nav"><a href="getfollowers.html">Home</a><div class="drop"><button class="dropbtn" type="button" aria-haspopup="true">Services &#9662;</button><div class="drop-menu"><a href="instagram-followers.html">Instagram Followers</a><a href="instagram-likes.html">Instagram Likes</a><a href="instagram-views.html">Instagram Views</a><a href="youtube-views.html">YouTube Views</a><a href="youtube-subscribers.html">YouTube Subscribers</a><a href="youtube-likes.html">YouTube Likes</a><a href="tiktok-followers.html">TikTok Followers</a><a href="telegram-members.html">Telegram Members</a><a href="facebook-followers.html">Facebook Followers</a></div></div><a class="cta" href="getfollowers.html#services">Order Now</a></nav>
+<nav class="nav"><a href="getfollowers.html">Home</a><div class="drop"><button class="dropbtn" type="button" aria-haspopup="true">Services &#9662;</button><div class="drop-menu"><a href="instagram-followers.html">Instagram Followers</a><a href="instagram-likes.html">Instagram Likes</a><a href="instagram-views.html">Instagram Views</a><a href="youtube-views.html">YouTube Views</a><a href="youtube-subscribers.html">YouTube Subscribers</a><a href="youtube-likes.html">YouTube Likes</a><a href="tiktok-followers.html">TikTok Followers</a><a href="telegram-members.html">Telegram Members</a><a href="facebook-followers.html">Facebook Followers</a></div></div><a class="cta" href="getfollowers.html#services">Order Now</a><button class="pwa-install-btn" type="button">Install App</button></nav>
 </div>
 </header>
 <section class="hero">
@@ -954,7 +1026,49 @@ var cio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isInte
 function anim(el){var t=parseFloat(el.dataset.count),d=parseInt(el.dataset.dec||'0',10),pre=el.dataset.pre||'',suf=el.dataset.suf||'',st=null;function fr(ts){if(!st)st=ts;var p=Math.min((ts-st)/1200,1),v=t*(1-Math.pow(1-p,3));el.textContent=pre+v.toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g,',')+suf;if(p<1)requestAnimationFrame(fr);}requestAnimationFrame(fr);}
 document.querySelectorAll('[data-count]').forEach(function(el){cio.observe(el);});
 document.querySelectorAll('.qa').forEach(function(b){b.addEventListener('click',function(){var it=b.parentElement,ans=it.querySelector('.ans'),was=it.classList.contains('open');document.querySelectorAll('.qi.open').forEach(function(o){o.classList.remove('open');o.querySelector('.ans').style.maxHeight='0px';});if(!was){it.classList.add('open');ans.style.maxHeight=ans.scrollHeight+'px';}});});
+document.querySelectorAll('.choose .ch').forEach(function(c){c.addEventListener('click',function(){var was=c.classList.contains('open');document.querySelectorAll('.choose .ch.open').forEach(function(o){o.classList.remove('open');});if(!was)c.classList.add('open');});});
 var hd=document.querySelector('.topbar');function sh(){hd.classList.toggle('sc',window.scrollY>8);}window.addEventListener('scroll',sh,{passive:true});sh();
+})();
+</script>
+
+<div class="pwa-bar" id="pwaBar" role="dialog" aria-label="Install BoostPanel app">
+  <span class="pb-ic"><img src="boostpanel-logo.png" alt="BoostPanel"></span>
+  <span class="pb-tx"><b>Install BoostPanel app</b><span id="pwaBarTxt">Fast, full-screen, one tap — install the BoostPanel app.</span></span>
+  <button class="pb-go" id="pwaBarGo" type="button">Install</button>
+  <button class="pb-x" id="pwaBarX" type="button" aria-label="Dismiss">&times;</button>
+</div>
+
+<script>
+/* BoostPanel PWA: service worker + install prompt (real install flow only) */
+(function(){
+  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if(standalone) return;
+  var KEY='bp_pwa_dismiss';
+  var bar=document.getElementById('pwaBar'), txt=document.getElementById('pwaBarTxt'),
+      go=document.getElementById('pwaBarGo'), x=document.getElementById('pwaBarX');
+  var deferred=null, mode='how';
+  function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent||'');}
+  function dismissed(){try{var t=parseInt(localStorage.getItem(KEY)||'0',10);return Date.now()-t<86400000;}catch(e){return false;}}
+  function show(m){
+    if(!bar||dismissed())return;
+    mode=m;
+    if(m==='prompt'){txt.textContent='Fast, full-screen, one tap — install the BoostPanel app.';go.textContent='Install';}
+    else if(isIOS()){txt.textContent='Install BoostPanel: tap Share, then "Add to Home Screen".';go.textContent='Got it';}
+    else{txt.textContent='Install BoostPanel: tap your browser menu, then "Install app" / "Add to Home screen".';go.textContent='Got it';}
+    bar.classList.add('show');
+  }
+  function hide(remember){if(bar)bar.classList.remove('show');if(remember){try{localStorage.setItem(KEY,String(Date.now()));}catch(e){}}}
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;show('prompt');});
+  window.addEventListener('appinstalled',function(){deferred=null;hide(false);});
+  setTimeout(function(){if(!deferred)show('how');},2500);
+  function install(){
+    if(deferred){deferred.prompt();if(deferred.userChoice){deferred.userChoice.then(function(c){if(c&&c.outcome==='accepted'){hide(false);}deferred=null;});}}
+    else{show('how');}
+  }
+  document.querySelectorAll('.pwa-install-btn').forEach(function(b){b.addEventListener('click',install);});
+  if(go)go.addEventListener('click',function(){if(mode==='prompt'){install();}else{hide(true);}});
+  if(x)x.addEventListener('click',function(){hide(true);});
 })();
 </script>
 </body>
