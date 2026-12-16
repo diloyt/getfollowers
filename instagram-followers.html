@@ -6,13 +6,13 @@
 <script>document.documentElement.classList.add('js')</script>
 <meta name="theme-color" content="#d61c8f">
 <link rel="manifest" href="manifest.json">
-<title>Buy Instagram Followers – Cheap &amp;amp;amp;amp; Instant from ₹65/1000 | BoostPanel</title>
+<title>Buy Instagram Followers – Cheap &amp; Instant from ₹65/1000 | BoostPanel</title>
 <meta name="description" content="Buy Instagram followers from ₹65 per 1000 on BoostPanel. Real follower services with refill options, secure Razorpay payment and live order tracking. No password needed.">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Buy Instagram Followers – Cheap &amp;amp;amp;amp; Instant from ₹65/1000 | BoostPanel">
+<meta property="og:title" content="Buy Instagram Followers – Cheap &amp; Instant from ₹65/1000 | BoostPanel">
 <meta property="og:description" content="Buy Instagram followers from ₹65 per 1000 on BoostPanel. Real follower services with refill options, secure Razorpay payment and live order tracking. No password needed.">
 <meta property="og:image" content="https://getfollowers-sigma.vercel.app/boostpanel-logo.png">
 <meta property="og:url" content="https://getfollowers-sigma.vercel.app/instagram-followers.html">
@@ -647,6 +647,30 @@ a:focus-visible,button:focus-visible,.svc:focus-visible,.ch:focus-visible,.wh:fo
 }
 @media(min-width:1200px){
   .ch h3,.wh h3,.st h3{font-size:30px}
+}
+
+/* ===== Fix round 7 (2026-12-16): desktop fill + tap targets =====
+   Desktop squares: inner content scaled up so the big squares do not
+   look half-empty; the checklist's last item spans the full row instead
+   of leaving a half-empty half row. Phone tap targets raised to at
+   least 40px tall (nav, brand, table Order buttons, footer links,
+   install-banner close). CSS only - no content changed. */
+@media(min-width:1200px){
+  .stat .num{font-size:clamp(40px,4vw,58px)}.stat .lb{font-size:23px}
+  .ch .ic,.wh .ic{width:128px;height:128px}
+  .ch h3,.wh h3{font-size:36px}.ch .pr{font-size:64px!important}
+  .ch::after,.wh::after,.st::after{font-size:22px}
+  .st .n{width:132px;height:132px;font-size:54px}.st h3{font-size:36px}
+  .ch,.wh,.st{row-gap:22px}
+  .svc h3{font-size:27px}.svc .tag{font-size:17px}.svc .pr{font-size:60px}
+  .ck li:last-child{grid-column:1/-1}
+}
+@media(max-width:760px){
+  .br{min-height:42px}
+  .nav a,.dropbtn,.nav .pwa-install-btn{min-height:42px;display:inline-flex;align-items:center}
+  .pt td .btn{padding:13px 2px!important}
+  footer p:nth-of-type(2) a{display:block;padding-block:10px}
+  .pwa-bar .pb-x{width:40px;height:40px}
 }
 </style>
 </head>
